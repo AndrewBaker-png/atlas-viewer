@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" class="atlas-desktop"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Atlas Viewer</title><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="viewer.css"><script defer src="wiki.js"></script><script defer src="map-annotations.js"></script><script defer src="document-annotations.js"></script><script defer src="readers.js"></script><script defer src="viewer.js"></script><script defer src="parcels.js"></script></head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="i-parcels" viewBox="0 0 24 24"><path d="m3 6 13-3 5 4-2 13-15 1zM10 4.4l2 9 7.8 1.6M12 13.4l-8.5 2"/></symbol>
+  <symbol id="i-text-review" viewBox="0 0 24 24"><path d="M10 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9l5 5v3M14 3v5h5M7 8h3M7 12h4M7 16h2"/><circle cx="16" cy="16" r="4"/><path d="m19 19 3 3"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M18.93,9.13 21.82,10.09 21.82,13.91 18.93,14.87 20.29,17.59 17.59,20.29 14.87,18.93 13.91,21.82 10.09,21.82 9.13,18.93 6.41,20.29 3.71,17.59 5.07,14.87 2.18,13.91 2.18,10.09 5.07,9.13 3.71,6.41 6.41,3.71 9.13,5.07 10.09,2.18 13.91,2.18 14.87,5.07 17.59,3.71 20.29,6.41 18.93,9.13z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-record" viewBox="0 0 24 24"><path d="M11 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8l5 5v3M14 3v5h5M8 8h2M8 12h4M8 16h2"/><circle cx="17" cy="16" r="3"/><path d="M15 18.3V22l2-1 2 1v-3.7"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v16M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4c5-4 9 4 14 0v10c-5 4-9-4-14 0"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L10 14M10 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+
+  <symbol id="i-standards" viewBox="0 0 24 24"><path d="M4 3h5v16a2.5 2.5 0 0 1-5 0zM9 7l4-3 8 12a2.5 2.5 0 0 1-1 3l-4 3H7M9 17l5-3M6.5 17h0"/></symbol>
+  <symbol id="i-workflow" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M6 10v7h8M10 6h8v8"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><path d="M14 6a5 5 0 0 0-6 6l-5 5a2 2 0 0 0 4 4l5-5a5 5 0 0 0 6-6l-4 3-3-3z"/></symbol>
+  <symbol id="i-automation" viewBox="0 0 24 24"><path d="M4 9V5h12l4 4M20 15v4H8l-4-4M20 4v5h-5M4 20v-5h5"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 4v16M17 5l4 14M2 21h20"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+</defs></svg>
+<header class="app-header pywebview-drag-region">
+  <div class="brand"><span id="header-lockup" class="brand-lockup"><span class="brand-title">Atlas Viewer</span><span class="brand-sub">Documents &middot; Maps &middot; Knowledge</span></span></div>
+</header>
+<div class="app-shell">
+<aside class="sidebar" aria-label="Collection navigation">
+    <div class="sidebar-label">BROWSE</div>
+    <button id="nav-documents" class="nav-button active" aria-current="page"><svg class="icon"><use href="#i-doc"/></svg><span>Documents</span><span id="doc-count" class="nav-count">—</span></button>
+    <button id="nav-maps" class="nav-button"><svg class="icon"><use href="#i-map"/></svg><span>Maps</span><span id="map-count" class="nav-count">—</span></button>
+    <button id="nav-parcels" class="nav-button"><svg class="icon"><use href="#i-parcels"/></svg><span>Parcel Viewer</span></button>
+    <button id="nav-gis" class="nav-button"><svg class="icon"><use href="#i-layers"/></svg><span>GIS Sources</span></button>
+    <button id="nav-wiki" class="nav-button"><svg class="icon"><use href="#i-book"/></svg><span>Wiki</span></button>
+    <div class="sidebar-label tools-label">TOOLS</div>
+    <button id="nav-parcel-work" class="nav-button"><svg class="icon"><use href="#i-text-review"/></svg><span>Link parcels</span></button>
+    <button id="nav-review" class="nav-button"><svg class="icon"><use href="#i-text-review"/></svg><span>OCR text search</span></button>
+    <button id="nav-flags" class="nav-button"><svg class="icon"><use href="#i-flag"/></svg><span>PDF review flags</span><span id="flag-count" class="nav-count">—</span></button>
+    <button id="nav-settings" class="nav-button"><svg class="icon"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </aside>
+<main id="main">
+<p id="error" class="error" role="alert" hidden></p>
+<section id="parcels-section" class="maps-library" aria-labelledby="parcels-title" hidden>
+      <h1 id="parcels-title">Parcel Viewer</h1>
+      <h2 id="parcel-identity" aria-live="polite">No parcel selected</h2>
+      <div class="parcel-toolbar">
+        <form id="parcel-form">
+          <label>County <select id="parcel-county"></select></label>
+          <label>Parcel number <input id="parcel-pin" required maxlength="32" autocomplete="off"></label>
+          <button type="submit">Find parcel</button>
+        </form>
+      </div>
+      <div id="parcel-geometry" hidden>
+        <div id="parcel-controls" role="group" aria-label="Map zoom"><button type="button" id="parcel-fit">Zoom to connected parcels</button><button type="button" id="parcel-in">Zoom in</button><button type="button" id="parcel-out">Zoom out</button></div>
+      <div class="parcel-toolbar" role="group" aria-label="Parcel selection tools">
+        <label>Map tool <select id="parcel-tool"><option value="point">Select by point / pan</option><option value="box">Select by rectangle</option></select></label>
+        <button type="button" id="parcel-clear">Clear selection</button>
+        <span id="parcel-hint">Click a parcel or drag to pan.</span>
+      </div>
+      <svg id="parcel-map" viewBox="0 0 800 360" role="group" aria-label="County parcel map" aria-describedby="parcel-hint">
+        <g id="parcel-basemap"></g>
+        <image id="parcel-boundaries" width="800" height="360"/>
+        <g id="parcel-connections" pointer-events="none" fill-rule="evenodd"></g>
+        <g id="parcel-overview"></g>
+        <path id="parcel-highlight" fill="#806396" fill-opacity=".25" stroke="#604271" stroke-width="2" fill-rule="evenodd"/>
+        <rect id="parcel-box" width="0" height="0" fill="#725186" fill-opacity=".15" stroke="#563b66" stroke-width="2" stroke-dasharray="5 3" pointer-events="none"/>
+      </svg>
+      <div class="parcel-legend" aria-label="Parcel map legend">
+        <span><i class="parcel-document"></i>Document match</span>
+        <span><i class="parcel-map"></i>Document and related map</span>
+        <span><i class="parcel-footprint"></i>Parcel linked to sheet</span>
+        <span><i class="parcel-selected"></i>Selected parcel</span>
+      </div>
+      <p id="parcel-coverage-status" role="status"></p>
+      <p id="parcel-fit-status" role="status"></p>
+      <small id="map-attribution"></small>
+      <p id="parcel-map-status" role="status"></p>
+      <div id="parcel-choices"></div>
+      <section class="parcel-detail-section" aria-labelledby="parcel-history-title">
+        <h2 id="parcel-history-title">Parcel attributes</h2>
+        <div id="parcel-history"></div>
+      </section>
+      </div>
+      <div id="parcel-results" aria-live="polite"></div>
+    </section>
+<section id="reader" aria-labelledby="reader-title" hidden>
+      <div class="reader-heading"><div class="reader-identity"><div class="recording-identity"><h1 id="reader-title">Opening document…</h1><svg class="icon recording-mark" aria-hidden="true"><use href="#i-record"/></svg></div></div><div class="document-actions"><button id="back" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>Back to Documents</button><button id="document-review">Review text</button><button id="document-maps">Maps</button><a id="open-pdf" class="button" target="_blank" rel="noopener">Open PDF<svg class="icon"><use href="#i-external"/></svg></a><a id="download-pdf" class="button" download><svg class="icon"><use href="#i-download"/></svg>Download</a></div></div>
+      <div id="review-warning" class="review-warning" hidden><svg class="icon"><use href="#i-flag"/></svg><div><strong>PDF needs review</strong><p id="review-reason"></p></div></div>
+      <nav class="reader-tabs" aria-label="Document views"><button class="reader-tab active" id="tab-pdf" aria-pressed="true" data-view="pdf">Whole document</button><button class="reader-tab" id="tab-text" aria-pressed="false" data-view="text">Extracted text</button><button class="reader-tab" id="tab-details" aria-pressed="false" data-view="details">Document details</button><button class="reader-tab" id="tab-annotations" aria-pressed="false" data-view="annotations">Annotations</button></nav>
+      <div id="pdf-panel" class="reader-panel">
+        <div class="reader-toolbar"><div class="page-controls"><button id="page-prev" class="icon-button" aria-label="Previous PDF page"><svg class="icon"><use href="#i-left"/></svg></button><label>Page <input id="page-number" type="number" min="1" value="1" aria-label="PDF page number"></label><span id="page-total">of —</span><button id="page-next" class="icon-button" aria-label="Next PDF page"><svg class="icon"><use href="#i-right"/></svg></button></div><span class="continuous-label" id="pdf-zoom-help">Ctrl + scroll to zoom · drag page to pan</span><div class="pdf-zoom-controls" role="group" aria-label="PDF zoom">
+          <button id="pdf-zoom-out" class="pdf-zoom-button" aria-label="Zoom out" title="Zoom out (−)" disabled>−</button>
+          <label class="zoom-field"><span class="sr-only">Page zoom</span><select id="zoom" disabled><option value="fit">Fit width</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option><option value="250">250%</option><option value="300">300%</option><option value="400">400%</option></select></label>
+          <button id="pdf-zoom-in" class="pdf-zoom-button" aria-label="Zoom in" title="Zoom in (+)" disabled>+</button>
+          <button id="pdf-zoom-fit" title="Fit width (0)" disabled>Fit width</button>
+        </div></div>
+        <div class="reading-area"><aside id="page-nav" class="page-nav" aria-label="PDF page thumbnails"></aside><div id="page-scroll" class="page-scroll" tabindex="0" aria-label="All PDF pages, scroll to read" aria-describedby="pdf-zoom-help"><div id="page-stream" class="page-stream"></div></div></div>
+      </div>
+      <div id="annotations-panel" class="reader-panel" hidden>
+        <div class="reader-toolbar"><label>Page <select id="doc-a-page" aria-label="Annotation page"></select></label><span>Annotation copy · source PDF unchanged</span><label>Zoom <select id="doc-a-zoom"><option value="fit">Fit</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option><option value="250">250%</option><option value="300">300%</option><option value="400">400%</option></select></label></div>
+      <section id="doc-a-map-annotation-tools" class="annotation-workbench" aria-label="Document annotation tools">
+        <div class="annotation-tools" role="group" aria-label="Drawing tools">
+          <span class="annotation-caption">Annotate</span>
+          <button id="doc-a-annotation-pan" aria-pressed="true" disabled title="Drag the page to pan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5a2 2 0 0 1 4 0v7-9a2 2 0 0 1 4 0v9-6a2 2 0 0 1 4 0v10c0 4-3 6-7 6-3 0-5-2-7-5l-3-4a2 2 0 0 1 3-2l2 2"/></svg>Pan</button>
+          <button id="doc-a-annotation-select" aria-pressed="false" disabled title="Select, move, recolor or delete a mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 14 10-7 1-3 7z"/></svg>Select</button>
+          <button id="doc-a-annotation-pen" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20l-5 1zM14 6l4 4"/></svg>Pen</button>
+          <button id="doc-a-annotation-highlight" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 10-10 5 5-10 10zM5 14l5 5-4 2-3-3zM2 23h20"/></svg>Highlight</button>
+          <button id="doc-a-annotation-arrow" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M8 4h12v12"/></svg>Arrow</button>
+          <button id="doc-a-annotation-rectangle" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/></svg>Box</button>
+          <button id="doc-a-annotation-ellipse" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg>Oval</button>
+          <button id="doc-a-annotation-text" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M12 4v17M8 21h8"/></svg>Text</button>
+          <span class="annotation-divider" aria-hidden="true"></span>
+          <label class="annotation-color-field" title="Annotation color">Color<input id="doc-a-annotation-color" type="color" value="#dc3545" disabled></label>
+          <label>Stroke<select id="doc-a-annotation-width" disabled><option value="2">Fine</option><option value="3" selected>Medium</option><option value="6">Bold</option></select></label>
+          <label id="doc-a-annotation-font-field">Text size<select id="doc-a-annotation-font-size" disabled><option value="14">Small</option><option value="20" selected>Medium</option><option value="30">Large</option></select></label>
+          <label id="doc-a-annotation-label-field" class="annotation-label-field">Label<input id="doc-a-annotation-label" type="text" maxlength="500" placeholder="Type a label, then click the page" disabled></label>
+        </div>
+        <div class="annotation-actions">
+          <div class="annotation-edit-actions" role="group" aria-label="Edit annotations"><button id="doc-a-annotation-undo" disabled title="Undo (Ctrl+Z)">Undo</button><button id="doc-a-annotation-redo" disabled title="Redo (Ctrl+Y)">Redo</button><button id="doc-a-annotation-delete" disabled>Delete selected</button><button id="doc-a-annotation-clear" disabled>Clear all</button><button id="doc-a-annotation-visibility" aria-pressed="true" disabled>Hide marks</button></div>
+          <div class="annotation-save-actions"><button id="doc-a-annotation-save" class="primary" disabled title="Save annotations (Ctrl+S)">Save annotations</button><button id="doc-a-annotation-discard" disabled>Discard</button><a id="doc-a-annotation-download" class="button" aria-disabled="true" download>Download page PNG</a><button id="doc-a-export-pdf">Export document PDF</button><details class="annotation-more"><summary title="Reload saved marks or keep a copy of your draft">More</summary><div><button id="doc-a-annotation-reload" disabled>Reload saved marks</button><button id="doc-a-annotation-draft-download" disabled>Download draft JSON</button></div></details></div>
+        </div>
+        <div class="annotation-info"><span id="doc-a-annotation-hint">Marks save separately from the source PDF.</span><span id="doc-a-annotation-status" role="status">To enable annotations, use Tools → Settings → Confirm database… once.</span></div>
+      </section>
+        <div class="reading-area"><div id="doc-a-scroll" class="map-image-scroll" tabindex="0" aria-label="Document annotation page"><div class="page-stream"><figure id="doc-a-sheet" class="pdf-sheet"><figcaption class="page-caption" id="doc-a-caption">Page annotation copy</figcaption><div class="page-image-wrap map-annotation-surface"><img id="doc-a-image" alt="Document page annotation copy" draggable="false" hidden><svg id="doc-a-layer" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="img" aria-label="Document page annotations" preserveAspectRatio="none"></svg></div></figure><p id="doc-a-error" role="status"></p></div></div></div>
+      </div>
+      <div id="text-panel" class="reader-panel text-panel" hidden><div class="text-note"><strong>Page text</strong><span id="text-explanation">Shows your saved page edits and updates after saving. OCR page numbers can differ from the PDF.</span><span id="text-refresh-status" role="status" aria-live="polite"></span></div><div id="text-stream" class="text-stream"></div></div>
+      <div id="details-panel" class="reader-panel details-panel" hidden>
+        <div class="details-inner">
+          <h2>Document information</h2>
+          <dl id="document-details"></dl>
+          <a id="original-pdf" class="button" target="_blank" rel="noopener">Open original recorded PDF<svg class="icon"><use href="#i-external"/></svg></a>
+          <p class="detail-note">The viewing PDF uses the existing verified page mapping. Original PDFs, OCR readings, and saved corrections remain separate.</p>
+          <section id="document-map-links" class="details-links" aria-labelledby="document-map-heading" hidden>
+            <h2 id="document-map-heading">Linked maps</h2>
+            <ul id="document-map-list" role="list"></ul>
+            <p id="document-map-status" class="map-card-meta" role="status"></p>
+          </section>
+          <details class="source-details"><summary>Source and provenance</summary><dl id="source-details"></dl></details>
+        </div>
+      </div>
+    </section>
+<dialog id="document-export-dialog" aria-labelledby="document-export-title">
+      <h2 id="document-export-title">Export whole document</h2>
+      <p>Include saved annotations from all pages?</p>
+      <p>Both options export every page of the viewing PDF. Your source PDF stays unchanged.</p>
+      <p id="document-export-status" role="status" aria-live="polite"></p>
+      <div class="document-export-actions"><button id="document-export-annotated" class="primary">With saved annotations</button><button id="document-export-clean">Without annotations</button><button id="document-export-cancel">Cancel</button></div>
+    </dialog>
+<section id="map-reader" class="map-reader" aria-labelledby="map-title" hidden>
+      <div class="reader-heading"><div class="reader-identity"><p id="map-recording-subtitle" hidden>Part of recorded document</p><div class="recording-identity"><h1 id="map-title">Opening map…</h1><svg class="icon recording-mark" aria-hidden="true"><use href="#i-record"/></svg></div></div><div class="document-actions"><button id="map-back" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>Back to Maps</button><button id="map-document">Open document</button><button id="map-review">Review &amp; export</button><a id="map-png" class="button" download>Download PNG</a><a id="map-full" class="button" target="_blank" rel="noopener">Full-size PNG<svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a id="map-download" class="button" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download PNG</a></div></div>
+      <div id="map-warning" class="review-warning" hidden><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg><div><strong>Map needs review</strong><p id="map-warning-reason"></p></div></div>
+      <nav class="reader-tabs" aria-label="Map views"><button class="reader-tab active" id="map-tab-sheet" aria-pressed="true" aria-controls="map-sheet-panel">Map sheet</button><button class="reader-tab" id="map-tab-details" aria-pressed="false" aria-controls="map-details-panel" disabled>Map details</button><button class="reader-tab" id="map-tab-annotations" aria-pressed="false" aria-controls="map-sheet-panel" disabled>Annotations</button></nav>
+      <div id="map-sheet-panel" class="reader-panel" aria-labelledby="map-tab-sheet">
+      <div class="reader-toolbar"><span class="page-controls" id="map-view-label">Complete sheet</span><span class="continuous-label" id="map-zoom-help">Ctrl + scroll to zoom · drag sheet to pan</span><div class="pdf-zoom-controls" role="group" aria-label="Map zoom">
+        <button id="map-zoom-out" class="pdf-zoom-button" aria-label="Zoom map out" title="Zoom out (−)" disabled>−</button>
+        <label class="zoom-field"><span class="sr-only">Map zoom</span><select id="map-zoom" disabled><option value="fit">Fit sheet</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option><option value="250">250%</option><option value="300">300%</option><option value="400">400%</option></select></label>
+        <button id="map-zoom-in" class="pdf-zoom-button" aria-label="Zoom map in" title="Zoom in (+)" disabled>+</button>
+        <button id="map-zoom-fit" title="Fit sheet (0)" disabled>Fit sheet</button>
+      </div></div>
+
+      <section id="map-annotation-tools" class="annotation-workbench" aria-label="Map annotation tools" hidden>
+        <div class="annotation-tools" role="group" aria-label="Drawing tools">
+          <span class="annotation-caption">Annotate</span>
+          <button id="annotation-pan" aria-pressed="true" disabled title="Drag the map to pan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5a2 2 0 0 1 4 0v7-9a2 2 0 0 1 4 0v9-6a2 2 0 0 1 4 0v10c0 4-3 6-7 6-3 0-5-2-7-5l-3-4a2 2 0 0 1 3-2l2 2"/></svg>Pan</button>
+          <button id="annotation-select" aria-pressed="false" disabled title="Select, move, recolor or delete a mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 14 10-7 1-3 7z"/></svg>Select</button>
+          <button id="annotation-pen" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20l-5 1zM14 6l4 4"/></svg>Pen</button>
+          <button id="annotation-highlight" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 10-10 5 5-10 10zM5 14l5 5-4 2-3-3zM2 23h20"/></svg>Highlight</button>
+          <button id="annotation-arrow" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M8 4h12v12"/></svg>Arrow</button>
+          <button id="annotation-rectangle" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/></svg>Box</button>
+          <button id="annotation-ellipse" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg>Oval</button>
+          <button id="annotation-text" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M12 4v17M8 21h8"/></svg>Text</button>
+          <span class="annotation-divider" aria-hidden="true"></span>
+          <label class="annotation-color-field" title="Annotation color">Color<input id="annotation-color" type="color" value="#dc3545" disabled></label>
+          <label>Stroke<select id="annotation-width" disabled><option value="2">Fine</option><option value="3" selected>Medium</option><option value="6">Bold</option></select></label>
+          <label id="annotation-font-field" hidden>Text size<select id="annotation-font-size" disabled><option value="14">Small</option><option value="20" selected>Medium</option><option value="30">Large</option></select></label>
+          <label id="annotation-label-field" class="annotation-label-field" hidden>Label<input id="annotation-label" type="text" maxlength="500" placeholder="Type a label, then click the map" disabled></label>
+        </div>
+        <div class="annotation-actions">
+          <div class="annotation-edit-actions" role="group" aria-label="Edit annotations"><button id="annotation-undo" disabled title="Undo (Ctrl+Z)">Undo</button><button id="annotation-redo" disabled title="Redo (Ctrl+Y)">Redo</button><button id="annotation-delete" disabled>Delete selected</button><button id="annotation-clear" disabled>Clear all</button><button id="annotation-visibility" aria-pressed="true" disabled>Hide marks</button></div>
+          <div class="annotation-save-actions"><button id="annotation-save" class="primary" disabled title="Save annotations (Ctrl+S)">Save annotations</button><button id="annotation-discard" disabled>Discard</button><a id="annotation-download" class="button" aria-disabled="true" download>Download annotated PNG</a><details class="annotation-more"><summary title="Reload saved marks or keep a copy of your draft">More</summary><div><button id="annotation-reload" disabled>Reload saved marks</button><button id="annotation-draft-download" disabled>Download draft JSON</button></div></details></div>
+        </div>
+        <div class="annotation-info"><span id="annotation-hint">Marks save separately from the source map.</span><span id="annotation-status" role="status">To enable annotations, use Tools → Settings → Confirm database… once.</span></div>
+      </section>
+      <div class="reading-area"><div id="map-image-scroll" class="map-image-scroll" tabindex="0" aria-label="Map sheet viewer" aria-describedby="map-zoom-help"><p id="map-loading" role="status">Loading map sheet…</p><div id="map-sheet-stream" class="page-stream" hidden><figure id="map-sheet" class="pdf-sheet"><figcaption class="page-caption"><span id="map-sheet-caption">Map sheet</span><span id="map-pages" class="source-label"></span></figcaption><div class="page-image-wrap map-annotation-surface"><img id="map-image" alt="Selected complete map sheet" draggable="false" hidden><svg id="map-annotation-layer" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="img" aria-label="Map annotations. Choose a tool to draw, or Select to move and edit marks." preserveAspectRatio="none"></svg></div></figure></div></div></div>
+      </div>
+      <div id="map-details-panel" class="reader-panel details-panel" hidden>
+        <div class="details-inner">
+          <h2>Map information</h2>
+          <dl id="map-details"></dl>
+          <p class="detail-note">This viewer shows the complete map sheet. Original PDF page numbers identify its source in the recorded document.</p>
+          <section class="details-links" aria-labelledby="map-document-heading">
+            <h2 id="map-document-heading">Linked documents</h2>
+            <ul id="map-document-list" role="list"></ul>
+            <p id="map-document-status" class="map-card-meta" role="status"></p>
+          </section>
+          <details class="source-details"><summary>Source and provenance</summary><dl id="map-source-details"></dl></details>
+        </div>
+      </div>
+    </section>
+<section id="content" aria-live="polite"></section>
+</main></div><script defer src="parcel-work.js"></script></body></html>
