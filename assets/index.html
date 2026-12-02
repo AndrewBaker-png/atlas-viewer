@@ -37,7 +37,8 @@
     <button id="nav-gis" class="nav-button"><svg class="icon"><use href="#i-layers"/></svg><span>GIS Sources</span></button>
     <button id="nav-wiki" class="nav-button"><svg class="icon"><use href="#i-book"/></svg><span>Wiki</span></button>
     <div class="sidebar-label tools-label">TOOLS</div>
-    <button id="nav-parcel-work" class="nav-button"><svg class="icon"><use href="#i-text-review"/></svg><span>Link parcels</span></button>
+    <button id="nav-import" class="nav-button"><svg class="icon"><use href="#i-import"/></svg><span>Import</span></button>
+    <button id="nav-parcel-work" class="nav-button"><svg class="icon"><use href="#i-parcels"/></svg><span>Link parcels</span></button>
     <button id="nav-review" class="nav-button"><svg class="icon"><use href="#i-text-review"/></svg><span>OCR text search</span></button>
     <button id="nav-flags" class="nav-button"><svg class="icon"><use href="#i-flag"/></svg><span>PDF review flags</span><span id="flag-count" class="nav-count">—</span></button>
     <button id="nav-settings" class="nav-button"><svg class="icon"><use href="#i-settings"/></svg><span>Settings</span></button>
@@ -123,7 +124,7 @@
           <div class="annotation-edit-actions" role="group" aria-label="Edit annotations"><button id="doc-a-annotation-undo" disabled title="Undo (Ctrl+Z)">Undo</button><button id="doc-a-annotation-redo" disabled title="Redo (Ctrl+Y)">Redo</button><button id="doc-a-annotation-delete" disabled>Delete selected</button><button id="doc-a-annotation-clear" disabled>Clear all</button><button id="doc-a-annotation-visibility" aria-pressed="true" disabled>Hide marks</button></div>
           <div class="annotation-save-actions"><button id="doc-a-annotation-save" class="primary" disabled title="Save annotations (Ctrl+S)">Save annotations</button><button id="doc-a-annotation-discard" disabled>Discard</button><a id="doc-a-annotation-download" class="button" aria-disabled="true" download>Download page PNG</a><button id="doc-a-export-pdf">Export document PDF</button><details class="annotation-more"><summary title="Reload saved marks or keep a copy of your draft">More</summary><div><button id="doc-a-annotation-reload" disabled>Reload saved marks</button><button id="doc-a-annotation-draft-download" disabled>Download draft JSON</button></div></details></div>
         </div>
-        <div class="annotation-info"><span id="doc-a-annotation-hint">Marks save separately from the source PDF.</span><span id="doc-a-annotation-status" role="status">To enable annotations, use Tools → Settings → Confirm database… once.</span></div>
+        <div class="annotation-info"><span id="doc-a-annotation-hint">Marks save separately from the source PDF.</span><span id="doc-a-annotation-status" role="status"></span></div>
       </section>
         <div class="reading-area"><div id="doc-a-scroll" class="map-image-scroll" tabindex="0" aria-label="Document annotation page"><div class="page-stream"><figure id="doc-a-sheet" class="pdf-sheet"><figcaption class="page-caption" id="doc-a-caption">Page annotation copy</figcaption><div class="page-image-wrap map-annotation-surface"><img id="doc-a-image" alt="Document page annotation copy" draggable="false" hidden><svg id="doc-a-layer" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="img" aria-label="Document page annotations" preserveAspectRatio="none"></svg></div></figure><p id="doc-a-error" role="status"></p></div></div></div>
       </div>
@@ -183,7 +184,7 @@
           <div class="annotation-edit-actions" role="group" aria-label="Edit annotations"><button id="annotation-undo" disabled title="Undo (Ctrl+Z)">Undo</button><button id="annotation-redo" disabled title="Redo (Ctrl+Y)">Redo</button><button id="annotation-delete" disabled>Delete selected</button><button id="annotation-clear" disabled>Clear all</button><button id="annotation-visibility" aria-pressed="true" disabled>Hide marks</button></div>
           <div class="annotation-save-actions"><button id="annotation-save" class="primary" disabled title="Save annotations (Ctrl+S)">Save annotations</button><button id="annotation-discard" disabled>Discard</button><a id="annotation-download" class="button" aria-disabled="true" download>Download annotated PNG</a><details class="annotation-more"><summary title="Reload saved marks or keep a copy of your draft">More</summary><div><button id="annotation-reload" disabled>Reload saved marks</button><button id="annotation-draft-download" disabled>Download draft JSON</button></div></details></div>
         </div>
-        <div class="annotation-info"><span id="annotation-hint">Marks save separately from the source map.</span><span id="annotation-status" role="status">To enable annotations, use Tools → Settings → Confirm database… once.</span></div>
+        <div class="annotation-info"><span id="annotation-hint">Marks save separately from the source map.</span><span id="annotation-status" role="status"></span></div>
       </section>
       <div class="reading-area"><div id="map-image-scroll" class="map-image-scroll" tabindex="0" aria-label="Map sheet viewer" aria-describedby="map-zoom-help"><p id="map-loading" role="status">Loading map sheet…</p><div id="map-sheet-stream" class="page-stream" hidden><figure id="map-sheet" class="pdf-sheet"><figcaption class="page-caption"><span id="map-sheet-caption">Map sheet</span><span id="map-pages" class="source-label"></span></figcaption><div class="page-image-wrap map-annotation-surface"><img id="map-image" alt="Selected complete map sheet" draggable="false" hidden><svg id="map-annotation-layer" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="img" aria-label="Map annotations. Choose a tool to draw, or Select to move and edit marks." preserveAspectRatio="none"></svg></div></figure></div></div></div>
       </div>
@@ -202,4 +203,4 @@
       </div>
     </section>
 <section id="content" aria-live="polite"></section>
-</main></div><script defer src="parcel-work.js"></script></body></html>
+</main></div><script defer src="parcel-work.js"></script><script defer src="import.js"></script></body></html>

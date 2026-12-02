@@ -20,6 +20,8 @@ Pass its folder with `--collection`, set `ATLAS_COLLECTION`, or place a folder n
 
 The viewer verifies file hashes before serving documents and sheets. The catalog opens read-only. Saving a parcel review writes to the collection’s separate review store. Appearance, the parcel index, and the WebView profile use a cache outside the collection. Override its location with `--cache`. Optional annotation and advanced editing controls require a separately installed compatible Python editor and its runtime. Set `ATLAS_EDITOR_ROOT` only for a trusted installation belonging to the selected collection.
 
+Link parcels supports review status, duplicate checks, corrections and predecessor or successor links. PDF import appears when the trusted editor supplies compatible intake modules under `scripts/` and an OCR bundle under `ocr/` with PyMuPDF and `tessdata/eng.traineddata`. Preview a PDF and verify its attributes before saving.
+
 GIS Sources reads an optional `data/gis-sources.json` array of objects with `title` and `url`. Use HTTPS links. An omitted file produces an empty directory.
 
 Parcel lookup works offline. To enable the interactive geometry map, set `ATLAS_PARCEL_MAP` to a local JSON file containing the keys below. Supply URLs for services you use and their required attribution.

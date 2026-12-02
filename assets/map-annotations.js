@@ -50,7 +50,7 @@ window.createAtlasAnnotations=function(config={}){
         let box=bounds(item);
         try{const measured=group.getBBox();if(measured.width&&measured.height)box=measured;}catch{}
         const pad=Math.max(item.width,4/scale());
-        svg.append(make('rect',{x:box.x-pad,y:box.y-pad,width:box.width+pad*2,height:box.height+pad*2,fill:'none',stroke:'#007cad','stroke-width':1.5,'stroke-dasharray':'5 4','vector-effect':'non-scaling-stroke','pointer-events':'none'}));
+        svg.append(make('rect',{x:box.x-pad,y:box.y-pad,width:box.width+pad*2,height:box.height+pad*2,fill:'none',stroke:'#785499','stroke-width':1.5,'stroke-dasharray':'5 4','vector-effect':'non-scaling-stroke','pointer-events':'none'}));
       }
     }
     if(gesture?.item)svg.append(shape(gesture.item));
@@ -198,9 +198,11 @@ window.createAtlasAnnotations=function(config={}){
   function url(route,params={}){route=route.replace(/^map-/,config.routePrefix||'map-');return location.pathname+'editor/'+route+'?'+new URLSearchParams(params);}
   async function jsonRequest(route,params={},body,signal){
     const response=await fetch(url(route,params),{method:body?'POST':'GET',cache:'no-store',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(60000)]):AbortSignal.timeout(60000),...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
-    const data=await response.json();
-    if(!response.ok){const error=new Error(data.error||'Annotations could not be loaded.');error.status=response.status;throw error;}
-    return data;
+    if(!response.ok){
+      const data=await response.json().catch(()=>null);
+      throw new Error(data?.error || 'Annotation request failed (HTTP '+response.status+').');
+    }
+    return response.json();
   }
   function accept(data){
     if(data.id!==map?.id||typeof data.binding!=='string'||!Array.isArray(data.items)||!Number.isInteger(data.revision))throw new Error('Invalid annotation response.');
@@ -212,7 +214,7 @@ window.createAtlasAnnotations=function(config={}){
     const current=epoch;loading=true;controller=new AbortController();
     svg.setAttribute('viewBox',`0 0 ${map.width} ${map.height}`);update();
     try{const data=await jsonRequest('map-annotations',{id:map.id},null,controller.signal);if(epoch!==current)return;accept(data);message='';failed=false;}
-    catch(error){if(epoch!==current||error.name==='AbortError')return;note(error.status===404?'Enable annotations by using Tools → Settings → Confirm database… once.':error.message,true);}
+    catch(error){if(epoch!==current||error.name==='AbortError')return;note(error.message,true);}
     finally{if(epoch===current){loading=false;controller=null;render();update();}}
   }
   function stop(){
@@ -229,7 +231,7 @@ window.createAtlasAnnotations=function(config={}){
       if(epoch!==current)return false;
       if(data.id!==map.id||data.binding!==binding||!Number.isInteger(data.revision)||canonical(data.items)!==canonical(pendingSave.items))throw new Error('Save verification failed. Keep this draft and retry.');
       revision=data.revision;saved=JSON.stringify(items);pendingSave=null;message='';failed=false;return true;
-    }catch(error){if(epoch===current)note(error.status===404?'The backend needs to be updated. Keep this window open and use Tools → Settings → Confirm database… in another window.':error.message,true);return false;}
+    }catch(error){if(epoch===current)note(error.message,true);return false;}
     finally{if(epoch===current){saving=false;update();}}
   }
   function discard(){if(saving||loading)return;cancelGesture();items=JSON.parse(saved);undo=[];redo=[];selected=null;pendingSave=null;message='';failed=false;render();update();}

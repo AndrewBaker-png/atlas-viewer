@@ -5,6 +5,7 @@ mod browse;
 #[cfg(windows)]
 mod desktop;
 mod files;
+mod importer;
 mod library;
 mod discovery;
 mod overview;

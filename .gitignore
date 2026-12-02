@@ -26,3 +26,5 @@
 !/assets/viewer.js
 !/examples/
 !/examples/create_collection.py
+!/assets/import.js
+!/src/import_operation.py

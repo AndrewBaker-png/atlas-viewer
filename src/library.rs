@@ -286,10 +286,8 @@ fn add_received(
 }
 
 impl Library {
-    pub fn open(root: PathBuf) -> Result<Self> {
-        let root = std::path::absolute(root)?;
-        let loc = Locations::load(&root)?;
-        let saved: Value = json_file(&root.join("reports/sqlite_review/current_input.json"))?;
+    fn selected_database(loc: &Locations) -> Result<(PathBuf, String)> {
+        let saved: Value = json_file(&loc.root.join("reports/sqlite_review/current_input.json"))?;
         ensure!(
             saved["schema"] == "easement-ocr-database/v1/current",
             "Unsupported saved database selection"
@@ -298,6 +296,20 @@ impl Library {
             .recorded(string(&saved, "database_path")?)?
             .canonicalize()
             .context("Opening the selected Atlas database")?;
+        Ok((database, string(&saved, "run_id")?.to_owned()))
+    }
+
+    pub fn check_selection(&self) -> Result<()> {
+        let (database, run) = Self::selected_database(&Locations::load(&self.root)?)?;
+        ensure!(database == self.database && run == self.run_id,
+                "The selected database changed. Reload the collection and preview the PDF again.");
+        Ok(())
+    }
+
+    pub fn open(root: PathBuf) -> Result<Self> {
+        let root = std::path::absolute(root)?;
+        let loc = Locations::load(&root)?;
+        let (database, run_id) = Self::selected_database(&loc)?;
         let mut con = ro(&database)?;
         let tx = con.transaction()?;
         let meta = |key: &str| -> Result<Value> {
@@ -313,10 +325,9 @@ impl Library {
         );
         let run = meta("run_id")?;
         ensure!(
-            saved["run_id"] == run,
+            run.as_str() == Some(run_id.as_str()),
             "Selected database has a different run identity"
         );
-        let run_id = run.as_str().context("Invalid run ID")?.to_owned();
         let mut identity = meta("review_identity")?;
         identity
             .as_object_mut()
@@ -527,7 +538,7 @@ impl Library {
         // Both Atlas OCR tables are append-only. Include the visible document set for duplicate suppression.
         let visible: Vec<_> = docs.values().map(|d| (d.id, &d.document_id)).collect();
         let index_key = digest(&serde_json::to_vec(&(
-            4,
+            5,
             &database,
             &run_id,
             collection.as_str(),

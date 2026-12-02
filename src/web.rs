@@ -33,6 +33,7 @@ pub struct App {
     reload: Mutex<()>,
     renders: Arc<tokio::sync::Semaphore>,
     theme: Mutex<String>,
+    imports: Mutex<crate::importer::Imports>,
     parcel_map: Option<crate::map_config::ParcelMap>,
 }
 impl App {
@@ -51,6 +52,7 @@ impl App {
             reload: Mutex::new(()),
             renders: Arc::new(tokio::sync::Semaphore::new(3)),
             theme: Mutex::new(theme),
+            imports: Mutex::new(crate::importer::Imports::new()),
             parcel_map,
         }
     }
@@ -100,6 +102,7 @@ async fn data(
         match op.as_str() {
             "status" => Ok(json!({
                 "mcp_api":"atlas-rust-viewer/v1", "app_version":env!("CARGO_PKG_VERSION"),
+                "importer":crate::annotations::installed_root(&lib.root).is_ok_and(|p| p.join("scripts/atlas_ocr_import.py").is_file() && p.join("ocr/tessdata/eng.traineddata").is_file()),
                 "parcel_map":app.parcel_map, "counties":lib.counties(), "editor":crate::annotations::installed_root(&lib.root).is_ok(),
                 "documents": lib.docs.len(),
                 "maps": lib.sheets.len(),
@@ -120,12 +123,15 @@ async fn data(
                 }
             }
             "index" => Ok(v.index.status()),
-            "parcel-work" if id.is_empty() => Ok(json!(lib.parcel_review.work.values().map(|e|
-                json!({"id":e["id"],"kind":e["kind"],"county":e["county"],"recording":e["recording"]})).collect::<Vec<_>>())),
+            "parcel-work" if id.is_empty() => Ok(json!(lib.parcel_review.work.iter().map(|(id,e)|
+                json!({"unreviewed":lib.parcel_review.unreviewed(id),"status":lib.parcel_review.status(id),"finished":!lib.parcel_review.queued.contains_key(id),"id":e["id"],"kind":e["kind"],"county":e["county"],"recording":e["recording"]})).collect::<Vec<_>>())),
             "parcel-work" => {
                 let entry = lib.parcel_review.work.get(id).context("Record is no longer queued")?;
-                Ok(json!({"entry":entry,"run":lib.run_id,"links":lib.parcel_review.rows(id),"parcel_na":lib.parcel_review.not_applicable.get(id),"portions":lib.parcel_review.portions.get(id).map(Vec::as_slice).unwrap_or_default(),"state_parcels":lib.parcel_review.state_parcels.get(id).map(Vec::as_slice).unwrap_or_default(),
-                    "context":crate::files::digest(entry.to_string().as_bytes())}))
+                let county_history=lib.parcel_review.history.get(entry["county"].as_str().unwrap_or(""));
+                let history:std::collections::BTreeMap<_,_>=lib.parcel_review.rows(id).iter()
+                    .filter_map(|r|Some((&r.key,county_history?.get(&r.key)?))).collect();
+                Ok(json!({"entry":entry,"source_tokens":lib.parcel_review.rows(id).iter().map(crate::parcel_review::source_token).collect::<Vec<_>>(),"manual_tokens":lib.parcel_review.manual_tokens.get(id),"run":lib.run_id,"links":lib.parcel_review.rows(id),"parcel_na":lib.parcel_review.not_applicable.get(id),"portions":lib.parcel_review.portions.get(id).map(Vec::as_slice).unwrap_or_default(),"state_parcels":lib.parcel_review.state_parcels.get(id).map(Vec::as_slice).unwrap_or_default(),
+                    "history":history,"context":crate::files::digest(entry.to_string().as_bytes())}))
             }
             "documents" => browse::docs(lib, &v.index, &p),
             "maps" => browse::maps(lib, &p),
@@ -186,9 +192,44 @@ async fn save_parcel(State(app): State<Arc<App>>, Json(d): Json<crate::parcel_re
         app.reload().context("Link saved. Reload the collection to display it")
     }).await {
         Ok(v) => Json(v).into_response(),
+        Err(e) if e.is::<crate::parcel_review::DuplicateParcels>() => {
+            let duplicates = e.downcast_ref::<crate::parcel_review::DuplicateParcels>().unwrap();
+            (StatusCode::CONFLICT, Json(serde_json::json!({
+                "error": duplicates.to_string(), "duplicate_rows": duplicates.rows
+            }))).into_response()
+        }
         Err(e) => error(StatusCode::CONFLICT, format!("{e:#}")),
     }
 }
+async fn import_preview(State(app): State<Arc<App>>, Query(p): Query<Params>,
+    headers: HeaderMap, pdf: axum::body::Bytes) -> Response {
+    if headers.get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()) != Some("application/pdf") {
+        return error(StatusCode::UNSUPPORTED_MEDIA_TYPE, "Send the selected PDF.");
+    }
+    match job(move || {
+        let mut imports = app.imports.try_lock().map_err(|_| anyhow::anyhow!("Another PDF import is running. Try again when it finishes."))?;
+        imports.preview(&app.current().lib, val(&p, "filename"), pdf)
+    }).await {
+        Ok(result) => Json(result).into_response(),
+        Err(e) => error(StatusCode::UNPROCESSABLE_ENTITY, format!("{e:#}")),
+    }
+}
+
+async fn import_save(State(app): State<Arc<App>>, Json(review): Json<crate::importer::Review>) -> Response {
+    match job(move || {
+        let mut imports = app.imports.lock().unwrap();
+        let view = app.current();
+        let mut result = imports.save(&view.lib, review)?;
+        if let Err(e) = app.reload() {
+            result["warning"] = format!("Reload the collection in Settings to display this document. {e:#}").into();
+        }
+        Ok(result)
+    }).await {
+        Ok(result) => Json(result).into_response(),
+        Err(e) => error(StatusCode::CONFLICT, format!("{e:#}")),
+    }
+}
+
 async fn theme(State(app): State<Arc<App>>, Json(body): Json<Value>) -> Response {
     let Some(mode) = body["theme"]
         .as_str()
@@ -357,6 +398,7 @@ async fn asset(Path(name): Path<String>) -> Response {
         "document-annotations.js" => ("text/javascript", include_str!("../assets/document-annotations.js")),
         "readers.js" => ("text/javascript", include_str!("../assets/readers.js")),
         "viewer.js" => ("text/javascript", include_str!("../assets/viewer.js")),
+        "import.js" => ("text/javascript", include_str!("../assets/import.js")),
         "parcel-work.js" => ("text/javascript", include_str!("../assets/parcel-work.js")),
         "parcels.js" => ("text/javascript", include_str!("../assets/parcels.js")),
         "wiki.js" => ("text/javascript", include_str!("../assets/wiki.js")),
@@ -378,6 +420,8 @@ pub async fn serve(listener: tokio::net::TcpListener, app: Arc<App>, token: &str
     let inner = Router::new()
         .route("/{name}", get(asset))
         .route("/api/reload", post(reload))
+        .route("/api/import-preview", post(import_preview).layer(axum::extract::DefaultBodyLimit::max(crate::importer::MAX_PDF)))
+        .route("/api/import-save", post(import_save))
         .route("/api/parcel-link", post(save_parcel))
         .route("/api/theme", post(theme))
         .route(

@@ -15,9 +15,38 @@ function node(tag, cls = '', text = '') {
   if (text !== '') item.textContent = text;
   return item;
 }
-function parcelEvidence(row) {
+function parcelHistory(row) {
+  return row.historical_links || {predecessors:row.former_apn?[row.former_apn]:[],successors:[]};
+}
+function historicalParcelLinks(history,county) {
+  const section=node('details','parcel-evidence');
+  section.append(node('summary','','Historical links'));
+  const list=node('dl');
+  for(const [key,label] of [['predecessors','Earlier parcels'],['successors','Later parcels']]){
+    const numbers=history[key] || [];
+    if(!numbers.length)continue;
+    list.append(node('dt','',label));
+    const values=node('dd');
+    numbers.forEach((number,i)=>{
+      if(i)values.append(', ');
+      values.append(anchor(number,'#parcels&'+new URLSearchParams({county,pin:number.replace(/[\s\-\u2010-\u2014]/g,'').toUpperCase()})));
+    });
+    list.append(values);
+  }
+  section.append(list);
+  return section;
+}
+function parcelRoleLabel(role) {
+  switch(role){
+    case 'listed assessor account': return "Assessor's Tax Parcel No";
+    case "Portion of assessor's tax parcel": return "Assessor's Parcel/Portion";
+    case 'Legal description portion': return 'Listed in Legal Description';
+    default: return role;
+  }
+}
+function parcelEvidence(row, showHistory=true) {
   const details = node('details', 'parcel-evidence');
-  details.append(node('summary', '', row.not_applicable ? 'Parcel review: N/A' : row.apn + ' · ' + row.role + ' · ' + row.page));
+  details.append(node('summary', '', row.not_applicable ? 'Parcel review: N/A' : row.apn + ' · ' + parcelRoleLabel(row.role) + ' · ' + row.page));
   const list = node('dl');
   for (const [field, label] of [
     ['note','Note'], ['basis','Basis'], ['page','Page locator'], ['map_quote','Sheet evidence'],
@@ -29,6 +58,7 @@ function parcelEvidence(row) {
     if (row[field] != null && row[field] !== '') list.append(node('dt','',label), node('dd','',String(row[field])));
   }
   details.append(list);
+  if(showHistory!==false && (row.historical_links || row.former_apn))details.append(historicalParcelLinks(parcelHistory(row),row.county));
   return details;
 }
 function anchor(text, href, cls = '') {
@@ -456,6 +486,7 @@ async function settings(signal) {
 async function loadSummary() {
   summary = await request('status');
   counties = summary.counties;
+  $('nav-import').hidden = !summary.importer;
   $('doc-count').textContent = digits.format(summary.documents);
   $('map-count').textContent = digits.format(summary.maps);
   $('flag-count').textContent = digits.format(summary.flags);
@@ -529,6 +560,10 @@ async function navigate() {
       }
       case 'parcel-work':
         await parcelWork(params, signal);
+        break;
+      case 'import':
+        if (summary.importer) showImport();
+        else content.append(node('p', '', 'PDF import requires the optional editor and OCR bundle.'));
         break;
       case 'settings':
         await settings(signal);

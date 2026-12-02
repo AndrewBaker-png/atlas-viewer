@@ -345,7 +345,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])$('map-imag
     const previous = history.state?.readerParent;
     const parent = previous && new URLSearchParams(previous.slice(1)).keys().next().value;
     const label = {doc:'document',map:'map',documents:'Documents',maps:'Maps',flags:'PDF review flags',
-      parcels:'Parcel Viewer',wiki:'Wiki',review:'Text search'}[parent];
+      parcels:'Parcel Viewer','parcel-work':'Link parcels',wiki:'Wiki',review:'Text search'}[parent];
     $(id).replaceChildren(symbol('left'),document.createTextNode('Back to '+(label || fallback)));
     $(id).onclick = () => {if (label) history.back(); else location.hash = fallback.toLowerCase();};
   }

@@ -48,7 +48,6 @@ window.atlasWikiRich=(()=>{
   const wikiLink=href=>window.atlasWikiFormat.allowedLink(href);
   const sizes={'1':'10px','2':'13px','3':'16px','4':'18px','5':'24px','6':'32px','7':'48px'};
   const colors={yellow:'#fff2a8',green:'#c9edcf',blue:'#cce6ff',pink:'#ffd4e5'};
-  const extra=['underline','strike','clear','undo','redo'];
   const legacyRender=window.atlasWikiFormat.render;
   function decode(body){
     if(!body.startsWith(prefix))return null;
@@ -64,10 +63,5 @@ window.atlasWikiRich=(()=>{
   function append(target,nodes){for(const node of nodes){if(typeof node==='string')target.append(document.createTextNode(node));else{const child=document.createElement(node.tag);if(node.tag==='a')window.atlasWikiFormat.setLink(child,node.href);if(node.size)child.style.fontSize=sizes[node.size];if(node.highlight)child.style.backgroundColor=colors[node.highlight];append(child,node.children);target.append(child);}}}
   function render(target,body){const nodes=decode(body);if(nodes===null)return legacyRender(target,body);target.replaceChildren();append(target,nodes);}
   window.atlasWikiFormat.render=render;
-  function excerpt(body){
-    const node=document.createElement('div');render(node,body);
-    const plain=n=>n.nodeType===3?n.textContent:Array.from(n.childNodes).map(plain).join('')+(/^(P|DIV|BR|H[234]|LI|BLOCKQUOTE|PRE)$/.test(n.tagName)?'\n':'');
-    return plain(node).trim();
-  }
-  return {render,excerpt,decode};
+  return {render};
 })();

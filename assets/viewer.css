@@ -65,42 +65,10 @@
 .viewer-actions a.button {
   min-height: 40px;
 }
-.viewer-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--atlas-surface, #fff);
-}
-.viewer-table th {
-  padding: 10px 14px;
-  text-align: left;
-  font-size: 12px;
-  color: var(--muted);
-  background: var(--atlas-subtle, #f5f5f5);
-}
-.viewer-table td {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
-  vertical-align: middle;
-}
-.viewer-table td:first-child {
-  width: 48%;
-  overflow-wrap: anywhere;
-}
-.viewer-table th:last-child,
-.viewer-table td:last-child {
-  text-align: right;
-}
-.viewer-table a,
-.viewer-results a,
-.sheet-card a,
-.viewer-link {
-  color: var(--atlas-heading, #243969);
+.viewer-results a {
+  color: var(--atlas-heading, #25292f);
   font-weight: 650;
   text-underline-offset: 3px;
-}
-.viewer-table tbody tr:hover,
-.sheet-card:hover {
-  background: var(--atlas-soft, #eef2f7);
 }
 .viewer-results {
   list-style: none;
@@ -125,83 +93,10 @@
 .viewer-pager span {
   color: var(--muted);
 }
-.sheet-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
-}
-.sheet-card {
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--atlas-surface, #fff);
-  overflow: hidden;
-}
-.sheet-card a {
-  display: block;
-  padding: 12px;
-  overflow-wrap: anywhere;
-}
-.sheet-card img {
-  display: block;
-  width: 100%;
-  height: 152px;
-  object-fit: contain;
-  margin-bottom: 12px;
-  background: #e7ecef;
-}
-.sheet-card small {
-  display: block;
-  padding: 0 12px 12px;
-  color: var(--muted);
-}
 .viewer-warning {
   padding: 12px 15px;
   border-left: 3px solid #b17826;
   background: var(--atlas-warning-panel, #fcf4dc);
-  margin: 12px 0;
-}
-.viewer-tabs {
-  display: flex;
-  gap: 6px;
-  border-bottom: 1px solid var(--line);
-  margin: 18px 0;
-  padding-bottom: 7px;
-}
-.viewer-tabs button[aria-pressed='true'] {
-  background: var(--heading, #25292f);
-  border-color: var(--heading, #25292f);
-  color: white;
-}
-.sheet-scroll {
-  height: clamp(340px, 65vh, 920px);
-  overflow: auto;
-  background: #e1e6eb;
-  border: 1px solid var(--line);
-}
-.sheet-paper {
-  position: relative;
-  margin: 0 auto;
-  line-height: 0;
-}
-.sheet-paper img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.sheet-paper svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.ocr-prose {
-  max-width: 92ch;
-  line-height: 1.55;
-}
-.ocr-prose p {
-  white-space: pre-wrap;
   margin: 12px 0;
 }
 .reader-page {
@@ -215,12 +110,6 @@
   display: block;
   margin: auto;
   max-width: 100%;
-}
-.doc-frame {
-  background: #e2e6ea;
-  border: 1px solid var(--line);
-  min-height: 180px;
-  padding: 12px;
 }
 .settings-list {
   display: grid;
@@ -269,23 +158,39 @@
 .parcel-work-scroll figcaption {padding:.35rem 0}
 .parcel-work-scroll img {display:block;aspect-ratio:auto 8.5/11;object-fit:contain}
 .parcel-entry-grid {width:100%;table-layout:fixed;border-collapse:collapse}
+.parcel-entry-grid .parcel-evidence dl {display:block;margin:.6rem 0 0}
+.parcel-entry-grid .parcel-evidence dd {margin:0 0 .6rem}
 .parcel-entry-grid th,.parcel-entry-grid td {border:1px solid currentColor;padding:.5rem;text-align:left;vertical-align:top}
 .parcel-entry-grid th:last-child {width:7rem}
 .parcel-entry-grid td button {width:100%;min-height:40px}
 .parcel-entry-grid select + input:not([hidden]) {margin-top:.5rem}
 .parcel-entry-grid input,.parcel-entry-grid select {min-width:0;width:100%;box-sizing:border-box}
-.parcel-entry-grid tr:focus-within {outline:2px solid #009c9c;outline-offset:-2px}
+.parcel-entry-grid tr:focus-within {outline:2px solid #785499;outline-offset:-2px}
 .parcel-entry-grid input[hidden] {display:none}
 .work-saving {border:0;padding:0;margin:0;display:grid;gap:.7rem}
 .parcel-work-preview {width:100%;height:auto}
+.review-page {position:relative;overflow:clip}
+.parcel-toolbar .review-rotation {display:inline-flex;align-items:center;gap:.35rem}
+.parcel-toolbar .review-rotation input {width:6rem;min-width:0}
+.parcel-toolbar [hidden] {display:none}
+.drawing-review-mask .review-page {cursor:crosshair;touch-action:none;user-select:none}
+.review-mask {position:absolute;background:#333;border:1px solid #fff;box-sizing:border-box;cursor:move;touch-action:none;user-select:none}
+.parcel-toolbar button[aria-pressed="true"] {outline:2px solid currentColor}
 .parcel-work-form {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:.7rem}
-.parcel-work-layout .parcel-toolbar, #content:has(.parcel-work-layout) > .parcel-toolbar {justify-content:flex-start;gap:.6rem}
+.parcel-work-form button.parcel-alert {background:#D84E34;border-color:#D84E34;color:#000}
+.parcel-work-form button.parcel-alert:hover {text-decoration:underline}
+.parcel-work-layout .parcel-toolbar {justify-content:flex-start;gap:.6rem}
 .parcel-work-layout > section > .button {margin:0 .5rem .5rem 0}
 .parcel-work-form label:has(input:not([type=checkbox])),.parcel-work-form label:has(textarea) {display:grid;gap:.3rem}
 .parcel-work-form textarea {min-height:5rem}
 .parcel-work-form label[hidden] {display:none !important}
-.parcel-candidates {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
-.parcel-candidates h3,.parcel-candidates details {grid-column:1/-1}
+.parcel-links-scroll {max-height:clamp(12rem,38vh,26rem);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.parcel-candidates {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .6rem;margin-bottom:.65rem}
+.parcel-candidates h3 {grid-column:1/-1;margin:0}
+.parcel-copy-status {font-size:.8rem;font-weight:normal;margin-inline-start:.5rem}
+.parcel-candidate {display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:.15rem}
+.parcel-candidate button {min-width:0;min-height:26px;padding:.15rem .35rem;font-size:.82rem;overflow-wrap:anywhere}
+.parcel-candidate details {grid-column:1/-1;font-size:.78rem;overflow-wrap:anywhere}
 @media(max-width:850px){.parcel-work-layout {grid-template-columns:1fr}}
 .viewer-back {
   display: inline-block;
@@ -295,15 +200,8 @@
   #content {
     padding: 16px;
   }
-  .viewer-table td,
-  .viewer-table th {
-    padding: 8px;
-  }
   .viewer-filters input[type='search'] {
     width: 100%;
-  }
-  .viewer-table .optional {
-    display: none;
   }
 }
 
@@ -317,6 +215,31 @@
 #content .map-card .open-document::after { content: ''; position: absolute; inset: 0; }
 #content .map-card .open-document:focus-visible::after { outline: 3px solid var(--atlas-focus, #785499); outline-offset: -3px; }
 #content .map-card-body h2 { padding-right: 0; }
-#content .viewer-reader-tabs { padding-inline: 0; }
-#content :is(.sheet-scroll, .doc-frame) { background: var(--atlas-canvas, #f0f0f0); }
 #content:is([data-view="doc"], [data-view="map"]) .viewer-heading h1 { font-size: 24px; color: var(--heading); }
+
+.viewer-filters.parcel-work-filters {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));
+  align-items:end;
+  gap:1rem 1.25rem;
+  padding:1rem;
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+.parcel-work-filters label {min-width:0}
+.parcel-work-filters :is(input[type='search'],select) {width:100%;min-width:0;box-sizing:border-box}
+.parcel-work-search {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.5rem}
+.parcel-work-heading {flex-wrap:wrap;align-items:center}
+.parcel-work-navigation,.parcel-work-jump {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.parcel-work-jump label {white-space:nowrap}
+.parcel-work-jump input {width:6em;box-sizing:border-box}
+
+
+.parcel-work-form button[hidden] {display:none}
+.parcel-work-form .viewer-actions:empty, .parcel-work-form .viewer-actions:not(:has(button:not([hidden]))) {display:none}
+.pdf-import, .import-review { display: grid; gap: .9rem; max-width: 52rem; }
+.pdf-import label { display: grid; gap: .3rem; max-width: 32rem; }
+.pdf-import button { justify-self: start; }
+.pdf-import p { margin: 0; }
+.import-review[hidden] { display: none; }
+.pdf-import details li { overflow-wrap: anywhere; }

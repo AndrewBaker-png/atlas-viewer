@@ -611,6 +611,10 @@ window.atlasParcels = (() => {
         if (grid.childElementCount) mapsSection.append(node('h3', '', label + ' (' + grid.childElementCount + ')'), grid);
       }
       results.replaceChildren(documentsSection, mapsSection);
+      if(data.historical_links){
+        const links=historicalParcelLinks(data.historical_links,county.value);
+        links.open=true;results.prepend(links);
+      }
     } catch (error) {
       if (!signal.aborted) {
         if (commitSelection) showIdentity();
@@ -713,7 +717,7 @@ window.atlasParcels = (() => {
     }
   }
   function valid(pin) {
-    return typeof pin === 'string' && /^(?:\d{8,16}|\d{6}TRCT)$/.test(pin);
+    return typeof pin === 'string' && /^(?:\d{8,16}|\d{6}[A-Z]{4})$/.test(pin);
   }
   async function locatePin(pin) {
     locator?.abort();

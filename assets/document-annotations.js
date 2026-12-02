@@ -35,7 +35,7 @@
       const response=await fetch(annotated ? location.pathname+'editor/'+route+'?'+new URLSearchParams({id:doc.id}) : media('pdf',doc.id,true),{cache:'no-store',signal:AbortSignal.timeout(180000)});
       if(!response.ok){let message='PDF export failed. Please try again.';try{message=(await response.json()).error||message;}catch{}throw new Error(message);}
       const blob=await response.blob();
-      if(!blob.type.includes('application/pdf'))throw new Error('The server did not return a PDF. Confirm the updated database and try again.');
+      if(!blob.type.includes('application/pdf'))throw new Error('The export returned an unexpected file type. Try exporting the PDF again.');
       const href=URL.createObjectURL(blob),link=document.createElement('a');
       link.href=href;link.download=(doc.recording ? doc.county+'_'+doc.recording : doc.filename.replace(/\.pdf$/i,''))+(annotated?'_annotated':'')+'.pdf';
       document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),60000);
@@ -69,7 +69,7 @@
     $('doc-a-scroll').scrollTop=0;$('doc-a-scroll').scrollLeft=0;layout();
   }
   $('doc-a-image').addEventListener('load',()=>{$('doc-a-image').hidden=false;$('doc-a-error').textContent='';});
-  $('doc-a-image').addEventListener('error',()=>{$('doc-a-image').hidden=true;$('doc-a-error').textContent='Page unavailable. Reopen the document after confirming the updated database in Tools → Settings.';});
+  $('doc-a-image').addEventListener('error',()=>{$('doc-a-image').hidden=true;$('doc-a-error').textContent='The annotation page could not be loaded. Reopen the document to try again.';});
   $('doc-a-page').addEventListener('change',()=>choose($('doc-a-page').value));
   $('doc-a-zoom').addEventListener('change',layout);
   window.addEventListener('resize',layout);

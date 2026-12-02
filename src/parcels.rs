@@ -22,8 +22,8 @@ pub fn pin(value: &str) -> Option<String> {
 }
 fn valid(s: &str) -> bool {
     ((8..=16).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit()))
-        || s.strip_suffix("TRCT")
-            .is_some_and(|p| p.len() == 6 && p.bytes().all(|b| b.is_ascii_digit()))
+        || (s.len() == 10 && s.as_bytes()[..6].iter().all(u8::is_ascii_digit)
+            && s.as_bytes()[6..].iter().all(u8::is_ascii_uppercase))
 }
 
 // Atlas accepts one arbitrary printed split, or one of these documented multi-part layouts.
@@ -62,7 +62,11 @@ fn identifiers(text: &str, mut emit: impl FnMut(&str, usize, usize)) {
         }
         let upper = token.to_ascii_uppercase();
         let rest = upper.trim_start_matches(|c: char| c.is_ascii_digit());
-        let matches = if rest.len() < upper.len() {
+        // Printed suffixes can be county codes such as HYDR. Avoid joining an
+        // ordinary word after a number unless the source uses a dash or capitals.
+        let suffix = upper.len()==4 && upper.bytes().all(|b|b.is_ascii_uppercase())
+            && (token==upper || text[..start].trim_end().ends_with(['-', '\u{2010}', '\u{2011}', '\u{2012}', '\u{2013}', '\u{2014}']));
+        let matches = valid(&upper) || suffix || if rest.len() < upper.len() {
             matches!(rest, "" | "T" | "TR" | "TRC" | "TRCT")
         } else {
             matches!(rest, "TRCT" | "RCT" | "CT" | "T")
@@ -476,7 +480,8 @@ impl ParcelIndex {
             sheet["matching_documents"] = json!(documents);
             Some(sheet)
         }).collect();
-        Ok(json!({"documents":docs,"maps":maps,"index":self.status()}))
+        let history=lib.parcel_review.history.get(county).and_then(|rows|rows.get(&key));
+        Ok(json!({"documents":docs,"maps":maps,"historical_links":history,"index":self.status()}))
     }
     pub fn candidates(&self, county: &str) -> Result<Value> {
         let m = self.county(county)?;
@@ -522,5 +527,11 @@ mod tests {
         assert!(imported.contains(&"0012345678901".to_owned()));
         assert!(search_phrases("0012345678901").contains(&r#""001234 567 8901""#.to_owned()));
         assert_eq!(pin(" 001234–5678 ").as_deref(), Some("0012345678"));
+        assert_eq!(pin("000123-hydr").as_deref(),Some("000123HYDR"));
+        for printed in ["000123-HYDR","000123hydr","000123–hydr","000123 HYDR"] {
+            let mut found=false;
+            identifiers(printed,|s,_,_|found |= s=="000123HYDR");
+            assert!(found,"{printed}");
+        }
     }
 }
