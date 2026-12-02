@@ -1,0 +1,135 @@
+# SETUP Use an open working copy and an existing output folder with a staging subfolder.
+SET TargetsReady TO False
+SET WorkbookPath TO $'''CHANGE_ME'''
+SET DownloadFolder TO $'''CHANGE_ME'''
+SET TempFolder TO $'''%DownloadFolder%\staging'''
+SET MaxDownloads TO 1
+SET SavedCount TO 0
+SET ExcelRow TO 1
+SET CurrentStep TO $'''Setup required. Set paths and review ADAPT prompts before enabling TargetsReady.'''
+IF TargetsReady = False THEN
+    GOTO Done
+END
+Excel.Attach DocumentName: WorkbookPath Instance=> Book
+Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: Book Name: $'''Download tracker'''
+Excel.ReadFromExcel.ReadAllCells Instance: Book GetCellContentsMode: Excel.GetCellContentsMode.TypedValues FirstLineIsHeader: True RangeValue=> Records
+LOOP FOREACH Record IN Records
+    IF SavedCount >= MaxDownloads THEN
+        EXIT LOOP
+    END
+    Variables.IncreaseVariable Value: ExcelRow IncrementValue: 1
+    SET CurrentStep TO $'''Check instrument and Boolean status'''
+    SET Instrument TO Record['Instrument number']
+    SET Downloaded TO Record['Downloaded']
+    IF IsEmpty(Instrument) THEN
+        IF IsEmpty(Downloaded) THEN
+            NEXT LOOP
+        END
+        GOTO Done
+    END
+    IF IsEmpty(Downloaded) THEN
+        GOTO Done
+    END
+    IF Downloaded = True THEN
+        NEXT LOOP
+    END
+    IF Downloaded <> False THEN
+        GOTO Done
+    END
+    # ADAPT 1 Check the county identifier format. Keep identifiers as text and filenames safe.
+    Text.Replace.ReplaceTextWithRegex Text: Instrument TextToFind: $'''\A[A-Za-z0-9][A-Za-z0-9-]{0,63}\z''' IgnoreCase: False ReplaceWith: $'''''' ActivateEscapeSequences: False Result=> Invalid
+    IF IsNotEmpty(Invalid) THEN
+        GOTO Done
+    END
+    SET OutputName TO $'''Record_%Instrument%.pdf'''
+    SET Pending TO $'''%TempFolder%\%OutputName%'''
+    SET FinalPath TO $'''%DownloadFolder%\%OutputName%'''
+    SET CurrentStep TO $'''Existing file. Reconcile staging and output before retrying.'''
+    IF (File.IfFile.Exists File: Pending) THEN
+        GOTO Done
+    END
+    IF (File.IfFile.Exists File: FinalPath) THEN
+        GOTO Done
+    END
+    SET CurrentStep TO $'''County search and download'''
+    # ADAPT 2 Search
+    Display.ShowMessageDialog.ShowMessage Title: $'''2 Search''' Message: $'''Open the county search page and submit instrument %Instrument%. Return here when results load.''' Icon: Display.Icon.Information Buttons: Display.Buttons.OKCancel DefaultButton: Display.DefaultButton.Button2 IsTopMost: False ButtonPressed=> Choice
+    IF Choice <> $'''OK''' THEN
+        GOTO Done
+    END
+    # ADAPT 3 Match and identify
+    Display.ShowMessageDialog.ShowMessage Title: $'''3 Match and identify''' Message: $'''Confirm exactly one result matches %Instrument%, including leading zeros. Open it and note its type and page count. Cancel on any mismatch.''' Icon: Display.Icon.Information Buttons: Display.Buttons.OKCancel DefaultButton: Display.DefaultButton.Button2 IsTopMost: False ButtonPressed=> Choice
+    IF Choice <> $'''OK''' THEN
+        GOTO Done
+    END
+    # ADAPT 4 Save all pages
+    Display.ShowMessageDialog.ShowMessage Title: $'''4 Save all pages''' Message: $'''Save the original PDF or print all pages to %Pending%. Click OK once saving starts.''' Icon: Display.Icon.Information Buttons: Display.Buttons.OKCancel DefaultButton: Display.DefaultButton.Button2 IsTopMost: False ButtonPressed=> Choice
+    IF Choice <> $'''OK''' THEN
+        GOTO Done
+    END
+    SET CurrentStep TO $'''Waiting for a complete PDF'''
+    SET PreviousSize TO 0
+    SET StableChecks TO 0
+    LOOP Attempt FROM 1 TO 120 STEP 1
+        WAIT 1
+        Folder.GetFiles Folder: TempFolder FileFilter: OutputName IncludeSubfolders: False FailOnAccessDenied: True SortBy1: Folder.SortBy.NoSort SortDescending1: False SortBy2: Folder.SortBy.NoSort SortDescending2: False SortBy3: Folder.SortBy.NoSort SortDescending3: False Files=> Found
+        SET CurrentSize TO 0
+        IF Found.Count = 1 THEN
+            SET CurrentSize TO Found[0].Size
+        END
+        IF CurrentSize = 0 THEN
+            SET StableChecks TO 0
+        ELSE IF CurrentSize = PreviousSize THEN
+            Variables.IncreaseVariable Value: StableChecks IncrementValue: 1
+        ELSE
+            SET StableChecks TO 0
+        END
+        SET PreviousSize TO CurrentSize
+        IF StableChecks >= 3 THEN
+            EXIT LOOP
+        END
+    END
+    IF StableChecks < 3 THEN
+        GOTO Done
+    END
+    SET CurrentStep TO $'''Verify saved PDF'''
+    Display.ShowMessageDialog.ShowMessage Title: $'''Verify PDF''' Message: $'''Open %Pending%. Verify %Instrument%, document type, readable first and last pages and total page count against the portal. Close the PDF. Click OK only if complete.''' Icon: Display.Icon.Information Buttons: Display.Buttons.OKCancel DefaultButton: Display.DefaultButton.Button2 IsTopMost: False ButtonPressed=> Choice
+    IF Choice <> $'''OK''' THEN
+        GOTO Done
+    END
+    SET CurrentStep TO $'''Confirm tracker and move PDF'''
+    Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: Book Name: $'''Download tracker'''
+    Excel.ReadFromExcel.ReadCells Instance: Book StartColumn: $'''A''' StartRow: ExcelRow EndColumn: $'''B''' EndRow: ExcelRow GetCellContentsMode: Excel.GetCellContentsMode.TypedValues FirstLineIsHeader: False RangeValue=> CheckRow
+    IF CheckRow[0][0] <> Instrument THEN
+        GOTO Done
+    END
+    IF IsEmpty(CheckRow[0][1]) THEN
+        GOTO Done
+    END
+    IF CheckRow[0][1] <> False THEN
+        GOTO Done
+    END
+    IF (File.IfFile.Exists File: FinalPath) THEN
+        GOTO Done
+    END
+    File.Move Files: Pending Destination: DownloadFolder IfFileExists: File.IfExists.DoNothing MovedFiles=> Moved
+    IF Moved.Count <> 1 THEN
+        GOTO Done
+    END
+    IF Moved[0].Size <> CurrentSize THEN
+        GOTO Done
+    END
+    SET CurrentStep TO $'''Save tracker after file move'''
+    Excel.WriteToExcel.WriteCell Instance: Book Value: True Column: $'''B''' Row: ExcelRow
+    Excel.SaveExcel.Save Instance: Book
+    Variables.IncreaseVariable Value: SavedCount IncrementValue: 1
+    SET CurrentStep TO $'''Saved. Return to search.'''
+    # ADAPT 5 Return to search
+    Display.ShowMessageDialog.ShowMessage Title: $'''5 Return to search''' Message: $'''The PDF and tracker are saved. Restore the search form and clear the previous number. Cancel to end this run.''' Icon: Display.Icon.Information Buttons: Display.Buttons.OKCancel DefaultButton: Display.DefaultButton.Button2 IsTopMost: False ButtonPressed=> Choice
+    IF Choice <> $'''OK''' THEN
+        GOTO Done
+    END
+END
+SET CurrentStep TO $'''Finished or batch limit reached'''
+LABEL Done
+Display.ShowMessageDialog.ShowMessage Title: $'''Download tracker''' Message: $'''%CurrentStep%. Excel row %ExcelRow%. Saved this run: %SavedCount%.''' Icon: Display.Icon.Information Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> Choice

@@ -1,6 +1,15 @@
 # Collect county records with Power Automate for desktop
 
-Use this outline when you have a list of recording or instrument numbers and want to collect the corresponding PDFs for Atlas Viewer. It describes an attended Windows flow. Build it in Power Automate for desktop (PAD) and capture the controls on your county’s site. The outline is pseudocode and cannot be pasted into PAD as a working flow.
+Use this attended Windows starter to collect PDFs by recording or instrument number. It handles Excel and file checks. You operate the county website at the prompts or replace those prompts with browser actions.
+
+## Install the starter
+
+1. Download the [blank Excel tracker](download-tracker.xlsx) and the [PAD action text](DownloadRecords.txt) using **Download raw file** on GitHub. Save a working copy of the workbook outside the repository and open it in desktop Excel. Create an output folder with a subfolder named `staging`.
+2. In Power Automate for desktop (PAD), create a desktop flow with Power Fx disabled. Open the text file in a plain-text editor, copy all lines and paste them into the actions pane of **Main**. The starter is a single block of designer actions. If PAD flags an action, resolve it in the designer before enabling downloads.
+3. Set `WorkbookPath` to the full path of the open working copy and `DownloadFolder` to the output folder. Leave `TargetsReady = False` for the first run. Expect a setup message and zero saves.
+4. Review the five **ADAPT** comments below. Enter one instrument and Boolean `FALSE` on row 2, save Excel, then enable `TargetsReady`. Keep `MaxDownloads = 1`. Switch between PAD and the browser as prompted. Cancel stops the run.
+
+The starter uses `Record_<instrument>.pdf`. It checks the document type during manual review. To put the type in the filename, move name construction and both collision checks after the result match and sanitize the type first.
 
 ## Start with one record
 
@@ -10,7 +19,7 @@ Use a portal that permits automated collection. Keep the browser and Excel open 
 
 ## Set up the tracker
 
-Create a worksheet named `Download tracker` with these headers. Format column A as **Text before entering numbers** so Excel preserves leading zeros. Use Boolean values in column B. This row is fictional.
+The `Download tracker` sheet has 1,000 blank entry rows. Column A uses Text to preserve leading zeros. Type `FALSE` directly in column B for each pending record. Entirely empty rows are skipped. Paste identifiers as values and check them against the source. Extend the formatting and validation before using rows beyond 1001. This example is fictional.
 
 | Instrument number | Downloaded |
 | --- | --- |
@@ -20,15 +29,15 @@ Use one county per workbook and output folder. Set `DownloadFolder` to the final
 
 ## Adapt the browser steps
 
-Create a `Main` flow that calls a `DownloadRecords` subflow. Capture and test these UI elements in the browser you plan to use.
+To automate a prompt, replace its message **and the following Choice check** with the corresponding browser actions. Stop on a timeout or mismatch. Keep the separate **Verify PDF** confirmation, tracker recheck and file checks.
 
 | Step | What to capture or check on your portal |
 | --- | --- |
-| Search | Search by instrument or recording number. Check whether the year and sequence use separate fields. |
-| Match | Read the number from the result row. Open only a unique exact match. Preserve leading zeros and account for any documented separator format. |
-| Identify | Read the document type beside its label. Check the page count when available. |
-| Save | Capture the download button or the print, all-pages and save controls. Handle any new tab and the Windows Save As dialog. |
-| Return | Find the control that restores the search form and clears the previous query. |
+| ADAPT 1 Format | The starter accepts 1–64 letters, digits or hyphens, starting with a letter or digit. If the portal uses other separators, keep the original search value and build a separate filename-safe value. |
+| ADAPT 2 Search | Attach to your browser, open the county search page, enter `Instrument` and submit. Split year and sequence only if required. |
+| ADAPT 3 Match and identify | Require one exact text match, including leading zeros. Read the document type and page count. Stop on zero or multiple matches. |
+| ADAPT 4 Save | Download or print every page to the exact `Pending` path. Capture any new tab and Save As dialog. |
+| ADAPT 5 Return | Restore and clear the search form after Excel has saved the completed row. |
 
 Wait for each expected control to appear. Prefer stable labels or element attributes over screen coordinates and result positions. Set `TargetsReady = True` after testing the captures.
 
@@ -40,11 +49,11 @@ Attach to the open Excel workbook and read the tracker with headers
 Set SavedCount to 0
 
 For each data row, keeping its Excel row number
-    Skip TRUE rows and stop on an invalid status or blank instrument
+    Skip empty rows and TRUE rows. Stop on an incomplete or invalid row
     Stop when SavedCount reaches MaxDownloads
     Set CurrentStep before each browser or file action
     Search for the row's instrument and verify the unique result
-    Read the type and build a filename-safe <type>_<instrument>.pdf
+    Check the type and use Record_<instrument>.pdf
     Save all pages to a fresh path in TempFolder
     Wait up to 120 seconds for a nonempty file with 3 stable size checks
     Verify the PDF opens and the record and page count match
