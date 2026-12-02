@@ -33,3 +33,5 @@
 !/installer/packages.json
 !/installer/setup.iss
 !/installer/package.ps1
+!/docs/
+!/docs/county-records.md

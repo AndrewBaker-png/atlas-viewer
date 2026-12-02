@@ -8,6 +8,8 @@ Download the installer from [Releases](https://github.com/AndrewBaker-png/atlas-
 
 ## Reading government records
 
+To collect PDFs from a county recorder’s website, adapt the [Power Automate desktop flow template](docs/county-records.md) to the portal’s search and download controls.
+
 Choose **Import → Preview PDF** for a recorded deed, easement or survey. Atlas extracts embedded text page by page. For pages without text and image pages with a short digital stamp, it renders grayscale images at up to 300 dpi and runs English [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) locally. The recognition model is the standard English model. The government-record handling is in Atlas.
 
 Atlas looks for labeled recording and instrument numbers, assessor parcel numbers, right-of-way references, county names and document titles. Expand **Attribute evidence** to see the page or filename and supporting excerpt. Conflicting first-page and filename candidates stay blank. Check digits, leading zeros, county and document type against the original before choosing **Import document**. Parcel candidates are research leads. The viewer archives the original, checks its SHA-256 for duplicates and indexes text by page for search.
