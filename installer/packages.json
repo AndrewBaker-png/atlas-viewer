@@ -1,0 +1,37 @@
+[
+  {
+    "sha256": "90905E64A840557D8C1BC4F5B74DB3D7EE85E3FFB217611CAC1C7813ACEA4159",
+    "url": "https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip",
+    "name": "python"
+  },
+  {
+    "sha256": "116CC1548C861F2F9BB9AEF9B3017ED834E49804B6435853A8B6BA2E8F76BA67",
+    "url": "https://api.nuget.org/v3-flatcontainer/tools.innosetup/7.1.1/tools.innosetup.7.1.1.nupkg",
+    "name": "inno"
+  },
+  {
+    "sha256": "7D4322BD2A7749724879683FC3912CB542F19906C83BCC1A52132556427170B2",
+    "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata",
+    "name": "english"
+  },
+  {
+    "sha256": "CFC7749B96F63BD31C3C42B5C471BF756814053E847C10F3EB003417BC523D30",
+    "url": "https://raw.githubusercontent.com/tesseract-ocr/tesseract/main/LICENSE",
+    "name": "license"
+  },
+  {
+    "sha256": "74D1BACE34FB01C660D0B64344D5A4B7D276942B7C6623C88AB59EA21C5ACFBD",
+    "url": "https://files.pythonhosted.org/packages/fe/7f/8aa446529fa14523e5c18f89e823afc95526689f76a75efe68a82a10d850/pypdfium2-5.15.2-py3-none-win_amd64.whl",
+    "name": "pypdfium2"
+  },
+  {
+    "sha256": "F7CBB7A64E7EC664775195E4F81923BC8A93D9451B963F844E59118F63147A7A",
+    "url": "https://files.pythonhosted.org/packages/50/e2/7ad17747517e4c813dca78257d6bb593466f8231baf1384bc98d92745edb/pillow-13.0.0-cp314-cp314-win_amd64.whl",
+    "name": "pillow"
+  },
+  {
+    "sha256": "385820149F88E1A423A0109B6CCD5B0025400F2A3EC30E4DE5BDF5A5B06D2442",
+    "url": "https://files.pythonhosted.org/packages/7c/42/c646fa52d0b5818f2e4caf4eb319fd5527fb1f03b0b190a5fb5991649187/tesserocr-2.13.0-cp314-cp314-win_amd64.whl",
+    "name": "tesserocr"
+  }
+]

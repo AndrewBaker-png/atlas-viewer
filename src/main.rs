@@ -63,8 +63,11 @@ fn options() -> Result<Options> {
         }
     }
     let exe = std::env::current_exe()?;
-    let root = root.or_else(|| std::env::var_os("ATLAS_COLLECTION").map(PathBuf::from))
-        .unwrap_or(std::env::current_dir()?.join("collection"));
+    let root = match root.or_else(|| std::env::var_os("ATLAS_COLLECTION").map(PathBuf::from)) {
+        Some(root) => root,
+        None if importer::runtime().is_some() => importer::personal_collection()?,
+        None => std::env::current_dir()?.join("collection"),
+    };
     let default_cache = std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
         .map(|p| p.join("Atlas Viewer/cache"))
         .unwrap_or_else(|| exe.parent().unwrap_or(Path::new(".")).join("cache"));

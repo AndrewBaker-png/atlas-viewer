@@ -563,7 +563,7 @@ async function navigate() {
         break;
       case 'import':
         if (summary.importer) showImport();
-        else content.append(node('p', '', 'PDF import requires the optional editor and OCR bundle.'));
+        else content.append(node('p', '', 'PDF import requires the installed OCR runtime.'));
         break;
       case 'settings':
         await settings(signal);

@@ -16,9 +16,9 @@ function createImportPanel() {
   const status = node('p');
   status.setAttribute('role', 'status');
   const review = node('form', 'import-review');
-  const county = node('select');
-  county.add(new Option('Choose county', ''));
-  for (const name of counties) county.add(new Option(name, name));
+  const county = node('input');
+  county.maxLength = 100;
+  county.placeholder = 'Enter county';
   county.required = true;
   const recording = node('input'), label = node('input');
   recording.maxLength = label.maxLength = 100;

@@ -28,3 +28,8 @@
 !/examples/create_collection.py
 !/assets/import.js
 !/src/import_operation.py
+!/installer/
+!/installer/prepare.ps1
+!/installer/packages.json
+!/installer/setup.iss
+!/installer/package.ps1

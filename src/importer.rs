@@ -64,22 +64,38 @@ impl Imports {
     }
 }
 
-fn worker(lib: &Library, args: &Value, pdf: &[u8]) -> Result<Value> {
-    let tools = annotations::installed_root(&lib.root)?;
-    let bundle = tools.join("ocr");
-    ensure!(bundle.join("tessdata/eng.traineddata").is_file(), "Missing editor OCR bundle");
-    let mut command = Command::new(annotations::runtime("python.exe")?);
+pub fn runtime() -> Option<PathBuf> {
+    let file = std::env::current_exe().ok()?.parent()?.join("runtime/python.exe");
+    file.is_file().then_some(file)
+}
+
+fn command() -> Result<Command> {
+    let mut command = Command::new(runtime().context("Install the bundled OCR runtime")?);
+    command.args(["-I", "-B", "-c", include_str!("import_operation.py")]);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000);
     }
+    Ok(command)
+}
+
+pub fn personal_collection() -> Result<PathBuf> {
+    let root = PathBuf::from(std::env::var_os("LOCALAPPDATA").context("Missing local profile")?)
+        .join("Atlas Viewer/collection");
+    if !root.exists() {
+        ensure!(command()?.arg("--init").arg(&root).status()?.success(), "Could not create personal collection");
+    }
+    Ok(root)
+}
+
+fn worker(lib: &Library, args: &Value, pdf: &[u8]) -> Result<Value> {
+    let mut command = command()?;
     command.env("ATLAS_COUNTIES", serde_json::to_string(&lib.counties())?);
-    let mut child = command.args(["-I", "-B", "-c", include_str!("import_operation.py")])
-        .arg(tools).arg(annotations::python_path(&bundle))
+    let mut child = command
         .arg(annotations::python_path(&lib.root)).arg(annotations::python_path(&lib.database))
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null())
-        .spawn().context("Could not start the Atlas PDF importer with ArcGIS Python")?;
+        .spawn().context("Could not start the Atlas PDF importer")?;
     let mut input = child.stdin.take().context("Missing importer input")?;
     let written = (|| -> Result<()> {
         serde_json::to_writer(&mut input, args)?;

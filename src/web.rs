@@ -102,7 +102,7 @@ async fn data(
         match op.as_str() {
             "status" => Ok(json!({
                 "mcp_api":"atlas-rust-viewer/v1", "app_version":env!("CARGO_PKG_VERSION"),
-                "importer":crate::annotations::installed_root(&lib.root).is_ok_and(|p| p.join("scripts/atlas_ocr_import.py").is_file() && p.join("ocr/tessdata/eng.traineddata").is_file()),
+                "importer":crate::importer::runtime().is_some(),
                 "parcel_map":app.parcel_map, "counties":lib.counties(), "editor":crate::annotations::installed_root(&lib.root).is_ok(),
                 "documents": lib.docs.len(),
                 "maps": lib.sheets.len(),
