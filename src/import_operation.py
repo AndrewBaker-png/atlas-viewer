@@ -135,6 +135,34 @@ def extract(pdf):
     return readings
 
 
+def inspect_scan(pdf, args):
+    import base64
+    import io
+    import pypdfium2 as pdfium
+    import tesserocr
+
+    number, rotation = args["page"], args["rotation"]
+    if rotation not in (0, 90, 180, 270):
+        raise ValueError("Choose a quarter-turn rotation.")
+    with pdfium.PdfDocument(pdf) as doc:
+        if not 1 <= number <= len(doc):
+            raise ValueError("Choose a page in the original PDF.")
+        with closing(doc[number - 1]) as page:
+            if args["expand"]:
+                page.set_cropbox(*page.get_mediabox())
+            scale = min(300 / 72, 4200 / max(page.get_size()))
+            with closing(page.render(scale=scale, rotation=rotation)) as bitmap:
+                image = bitmap.to_pil().convert("L")
+    with tesserocr.PyTessBaseAPI(path=str(Path(sys.executable).parent / "tessdata"), lang="eng") as engine:
+        engine.SetImage(image)
+        engine.SetSourceResolution(max(70, round(scale * 72)))
+        text = engine.GetUTF8Text().strip()
+    image.thumbnail((1000, 1000))
+    preview = io.BytesIO()
+    image.save(preview, format="PNG")
+    return {"text": text, "image": base64.b64encode(preview.getvalue()).decode("ascii")}
+
+
 def duplicate(db, digest):
     for sql in (
         "SELECT id FROM atlas_received_documents WHERE source_sha256=?",
@@ -153,6 +181,8 @@ def handle():
     filename = Path(args["filename"]).name
     if not filename.lower().endswith(".pdf"):
         raise ValueError("Choose a PDF file.")
+    if args["action"] == "inspect":
+        return inspect_scan(pdf, args)
     saving = args["action"] == "save"
     mode = "rw" if saving else "ro"
     with closing(sqlite3.connect(database.as_uri() + "?mode=" + mode, uri=True)) as db, db:

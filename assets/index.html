@@ -133,6 +133,16 @@
         <div class="details-inner">
           <h2>Document information</h2>
           <dl id="document-details"></dl>
+          <details id="exhibit-export" hidden><summary>Export original pages</summary>
+            <form id="exhibit-form" class="pdf-import">
+              <label>Original pages<input name="pages" value="1" placeholder="1, 3-5" required></label>
+              <label>File type<select name="kind"><option value="pdf">Exhibit PDF</option><option value="png">Map PNG (one page)</option></select></label>
+              <label>Clockwise rotation<select name="rotation"><option>0</option><option>90</option><option>180</option><option>270</option></select></label>
+              <label><span><input name="expand" type="checkbox"> Include cropped margins</span></label>
+              <button type="submit">Download selected pages</button>
+              <p role="status"></p>
+            </form>
+          </details>
           <a id="original-pdf" class="button" target="_blank" rel="noopener">Open original recorded PDF<svg class="icon"><use href="#i-external"/></svg></a>
           <p class="detail-note">The viewing PDF uses the existing verified page mapping. Original PDFs, OCR readings, and saved corrections remain separate.</p>
           <section id="document-map-links" class="details-links" aria-labelledby="document-map-heading" hidden>

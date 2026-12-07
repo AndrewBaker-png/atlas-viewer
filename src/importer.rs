@@ -25,9 +25,39 @@ pub struct Review {
     county: String,
     recording: String,
     label: String,
+    #[serde(default)]
+    corrections: std::collections::BTreeMap<usize, String>,
+}
+
+#[derive(Deserialize)]
+pub struct ScanPage {
+    id: String,
+    page: usize,
+    rotation: u16,
+    expand: bool,
+}
+
+impl Review {
+    fn readings(&self, original: &Value) -> Result<Value> {
+        let mut readings = original.clone();
+        let pages = readings.as_array_mut().context("Missing page readings")?;
+        for (&number, text) in &self.corrections {
+            ensure!((1..=pages.len()).contains(&number), "Unknown page");
+            pages[number - 1] = json!([number, "Reviewed OCR", text]);
+        }
+        Ok(readings)
+    }
 }
 
 impl Imports {
+    pub fn inspect(&mut self, lib: &Library, request: ScanPage) -> Result<Value> {
+        let preview = self.0.get(&request.id).context("Preview the PDF again.")?;
+        ensure!(preview.database == lib.database && preview.run == lib.run_id, "Collection changed.");
+        let args = json!({"action":"inspect", "filename":preview.filename, "page":request.page,
+            "rotation":request.rotation, "expand":request.expand});
+        worker(lib, &args, &preview.pdf)
+    }
+
     pub fn new() -> Self {
         Self(LruCache::new(NonZeroUsize::new(2).unwrap()))
     }
@@ -56,7 +86,7 @@ impl Imports {
                 "The collection changed. Preview the PDF again.");
         lib.check_selection()?;
         let args = json!({"action":"save", "run":preview.run, "filename":preview.filename,
-            "sha256":preview.sha256, "readings":preview.readings,
+            "sha256":preview.sha256, "readings":review.readings(&preview.readings)?,
             "county":review.county, "label":review.label, "recording":review.recording});
         let saved = worker(lib, &args, &preview.pdf)?;
         self.0.pop(&review.id);

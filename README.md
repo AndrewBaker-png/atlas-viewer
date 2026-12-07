@@ -14,7 +14,21 @@ Choose **Import → Preview PDF** for a recorded deed, easement or survey. Atlas
 
 Atlas looks for labeled recording and instrument numbers, assessor parcel numbers, right-of-way references, county names and document titles. Expand **Attribute evidence** to see the page or filename and supporting excerpt. Conflicting first-page and filename candidates stay blank. Check digits, leading zeros, county and document type against the original before choosing **Import document**. Parcel candidates are research leads. The viewer archives the original, checks its SHA-256 for duplicates and indexes text by page for search.
 
-Faint stamps, handwriting, rotated scans and mixed pages with substantial embedded text can miss recognition. Preview reports empty pages. The limit is 128 MiB and 500 pages per PDF. Use the personal collection or the generated example for import.
+For a sideways scan, clipped margin or missed stamp, expand **Review a scanned page** in the import preview. Choose its original page number, clockwise rotation and whether to include cropped margins. Select **Read page with OCR**, compare the text with the displayed image, edit it and choose **Use reviewed text**. Repeat for other pages before importing. Atlas indexes the accepted text and preserves the original PDF. Check the document fields separately after reviewing a page.
+
+Faint stamps and handwriting can still miss recognition. Preview reports empty pages. The limit is 128 MiB and 500 pages per PDF. Use the personal collection or the generated example for import.
+
+## Export documents and maps
+
+Open a document and choose **Details → Export original pages** to download an exhibit PDF or a single map page as a PNG. Enter original page numbers in the desired order, for example `3, 1-2`. Rotation and margin adjustments apply to the exported copy.
+
+With the bundled runtime installed, run the following from the application directory. Choose a new ZIP path in an existing folder.
+
+```powershell
+& '.\Atlas Viewer.exe' --collection .\collection --export .\records.zip | Out-Host
+```
+
+The ZIP contains original PDFs grouped by document type under `Documents` and bound PNG sheets under `Maps`. Entries use recording numbers when available. Repeated names receive numeric suffixes. Atlas checks the catalog hashes as it writes each file and publishes the ZIP only after all entries pass.
 
 ## Build the installer
 

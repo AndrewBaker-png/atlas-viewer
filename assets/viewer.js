@@ -279,6 +279,8 @@ async function libraryView(name, signal, documentId) {
   select.setAttribute('aria-label', 'County');
   county.replaceChildren(select);
   const controls = node('div', 'list-toolbar document-controls');
+  controls.append(choice('Match', [['', 'All searchable fields'], ['recording', 'Exact recording number']],
+    f.match || '', value => apply('match', value)));
   if (maps)
     controls.append(
       choice(
@@ -356,6 +358,23 @@ async function wikiView(id, params, signal) {
     const body = node('article', 'wiki-prose');
     if (id === 'gis-sources') bar.append(anchor('Open GIS reference', '#gis', 'button'));
     atlasWikiRich.render(body, p.body);
+    const headings = [...body.querySelectorAll('h2,h3,h4')];
+    if (headings.length > 1) {
+      const jump = node('select');
+      jump.setAttribute('aria-label', 'Jump to heading');
+      jump.add(new Option('On this page', ''));
+      headings.forEach((heading, i) => jump.add(new Option(heading.textContent, String(i))));
+      jump.onchange = () => {
+        const heading = headings[jump.value];
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus();
+          heading.scrollIntoView({block: 'start'});
+        }
+        jump.value = '';
+      };
+      bar.append(jump);
+    }
     content.replaceChildren(anchor('‹ Wiki', '#wiki', 'viewer-back'), head(p.title), bar);
     if (p.deleted) content.append(flag('This Wiki page is in Trash.'));
     content.append(body, links(d.links));

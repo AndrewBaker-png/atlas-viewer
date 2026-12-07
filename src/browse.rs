@@ -24,12 +24,13 @@ fn page<T: serde::Serialize>(list: Vec<T>, p: &Params) -> Result<Value> {
 }
 pub fn docs(lib: &Library, index: &ParcelIndex, p: &Params) -> Result<Value> {
     let q = val(p, "q").trim().to_lowercase();
+    let exact = val(p, "match") == "recording" && !q.is_empty();
     ensure!(q.len() <= 300, "Search is too long");
     let county = val(p, "county");
     let label = val(p, "type");
     let ocr = val(p, "ocr");
     let mut matches = BTreeSet::new();
-    let identifier = pin(&q);
+    let identifier = if exact { None } else { pin(&q) };
     if let Some(id) = &identifier {
         for c in lib.counties() {
             if county.is_empty() || county == c {
@@ -37,7 +38,7 @@ pub fn docs(lib: &Library, index: &ParcelIndex, p: &Params) -> Result<Value> {
             }
         }
     }
-    if !q.is_empty() && q.chars().any(char::is_alphanumeric) {
+    if !exact && !q.is_empty() && q.chars().any(char::is_alphanumeric) {
         let con = lib.connect()?;
         if exists(&con, "atlas_imported_ocr_search")? {
             let mut stmt=con.prepare("SELECT DISTINCT p.document FROM atlas_imported_ocr_search f JOIN atlas_imported_ocr_pages p ON p.id=f.rowid WHERE atlas_imported_ocr_search MATCH ?")?;
@@ -54,9 +55,9 @@ pub fn docs(lib: &Library, index: &ParcelIndex, p: &Params) -> Result<Value> {
                 && (label.is_empty() || label == d.label)
                 && (ocr.is_empty() || (ocr == "ran") == (d.ocr_pages > 0))
                 && (val(p, "flagged") != "1" || d.review_required)
-                && (d.searchable.contains(&q)
+                && (if exact { d.recording.eq_ignore_ascii_case(&q) } else { d.searchable.contains(&q)
                     || identifier.as_deref() == Some(d.recording.as_str())
-                    || matches.contains(&d.id))
+                    || matches.contains(&d.id) })
         })
         .collect();
     match val(p, "sort") {
@@ -78,6 +79,7 @@ pub fn docs(lib: &Library, index: &ParcelIndex, p: &Params) -> Result<Value> {
 }
 pub fn maps(lib: &Library, p: &Params) -> Result<Value> {
     let q = val(p, "q").trim().to_lowercase();
+    let exact = val(p, "match") == "recording" && !q.is_empty();
     ensure!(q.len() <= 300, "Search is too long");
     let county = val(p, "county");
     let filter = val(p, "kind");
@@ -89,7 +91,9 @@ pub fn maps(lib: &Library, p: &Params) -> Result<Value> {
             document.is_none_or(|id| s.document == Some(id))
                 && (county.is_empty() || s.county == county)
                 && (filter.is_empty() || (filter == "review") == s.review_choice)
-                && (s.filename.to_lowercase().contains(&q) || s.recording.contains(&q))
+                && (if exact { s.recording.eq_ignore_ascii_case(&q) } else {
+                    s.filename.to_lowercase().contains(&q) || s.recording.to_lowercase().contains(&q)
+                })
         })
         .collect();
     rows.sort_by(|a, b| (&a.county, &a.filename).cmp(&(&b.county, &b.filename)));

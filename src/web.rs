@@ -215,6 +215,16 @@ async fn import_preview(State(app): State<Arc<App>>, Query(p): Query<Params>,
     }
 }
 
+async fn inspect_scan(State(app): State<Arc<App>>, Json(page): Json<crate::importer::ScanPage>) -> Response {
+    match job(move || {
+        let mut imports = app.imports.try_lock().map_err(|_| anyhow::anyhow!("Another import is running."))?;
+        imports.inspect(&app.current().lib, page)
+    }).await {
+        Ok(result) => Json(result).into_response(),
+        Err(e) => error(StatusCode::UNPROCESSABLE_ENTITY, format!("{e:#}")),
+    }
+}
+
 async fn import_save(State(app): State<Arc<App>>, Json(review): Json<crate::importer::Review>) -> Response {
     match job(move || {
         let mut imports = app.imports.lock().unwrap();
@@ -227,6 +237,22 @@ async fn import_save(State(app): State<Arc<App>>, Json(review): Json<crate::impo
     }).await {
         Ok(result) => Json(result).into_response(),
         Err(e) => error(StatusCode::CONFLICT, format!("{e:#}")),
+    }
+}
+
+async fn exhibit(State(app): State<Arc<App>>, Query(p): Query<Params>) -> Response {
+    let Ok(permit) = app.renders.clone().acquire_owned().await else {
+        return error(StatusCode::SERVICE_UNAVAILABLE, "Viewer is closing.");
+    };
+    let png = val(&p, "kind") == "png";
+    match job(move || {
+        let _permit = permit;
+        crate::export::exhibit(&app.current().lib, val(&p,"id"), val(&p,"pages"),
+            val(&p,"rotation"), val(&p,"expand"), val(&p,"kind"))
+    }).await {
+        Ok(bytes) => ([(header::CONTENT_TYPE, if png {"image/png"} else {"application/pdf"}),
+            (header::CONTENT_DISPOSITION, if png {"attachment; filename=map.png"} else {"attachment; filename=exhibit.pdf"})], bytes).into_response(),
+        Err(e) => error(StatusCode::UNPROCESSABLE_ENTITY, format!("{e:#}")),
     }
 }
 
@@ -422,6 +448,8 @@ pub async fn serve(listener: tokio::net::TcpListener, app: Arc<App>, token: &str
         .route("/api/reload", post(reload))
         .route("/api/import-preview", post(import_preview).layer(axum::extract::DefaultBodyLimit::max(crate::importer::MAX_PDF)))
         .route("/api/import-save", post(import_save))
+        .route("/api/import-scan", post(inspect_scan))
+        .route("/api/exhibit", get(exhibit))
         .route("/api/parcel-link", post(save_parcel))
         .route("/api/theme", post(theme))
         .route(

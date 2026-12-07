@@ -31,7 +31,64 @@ function createImportPanel() {
   const evidence = node('details');
   const save = node('button', '', 'Import document');
   save.type = 'submit';
-  review.append(evidence, save);
+  const scan = node('details'), controls = node('fieldset');
+  scan.append(node('summary', '', 'Review a scanned page'), controls);
+  const page = node('input'), rotation = node('select'), expand = node('input');
+  page.type = 'number';
+  page.min = page.value = '1';
+  for (const degrees of [0, 90, 180, 270]) {
+    const option = node('option', '', degrees + '°');
+    option.value = degrees;
+    rotation.append(option);
+  }
+  expand.type = 'checkbox';
+  for (const [caption, field] of [['Original page', page], ['Clockwise rotation', rotation], ['Include cropped margins', expand]]) {
+    const wrapper = node('label', '', caption);
+    wrapper.append(field);
+    controls.append(wrapper);
+  }
+  const image = node('img'), transcript = node('textarea');
+  image.alt = 'Page as submitted to OCR';
+  image.style.maxWidth = '100%';
+  transcript.setAttribute('aria-label', 'Reviewed page text');
+  transcript.rows = 8;
+  const corrections = new Map();
+  let inspectedPage = 0;
+  const apply = button('Use reviewed text', () => {
+    corrections.set(inspectedPage, transcript.value);
+    status.textContent = 'Reviewed text for page ' + inspectedPage + ' will be indexed on import.';
+  });
+  function clearScan() {
+    inspectedPage = 0;
+    image.hidden = transcript.hidden = apply.hidden = true;
+    image.removeAttribute('src');
+  }
+  for (const control of [page, rotation, expand]) control.oninput = clearScan;
+  const inspect = button('Read page with OCR', async () => {
+    const number = Number(page.value);
+    if (!Number.isInteger(number) || number < 1 || number > Number(page.max)) {
+      status.textContent = 'Choose a page between 1 and ' + page.max + '.';
+      return;
+    }
+    clearScan();
+    controls.disabled = file.disabled = preview.disabled = save.disabled = true;
+    status.textContent = 'Reading page ' + number + '…';
+    try {
+      const result = await post('import-scan', JSON.stringify({id: previewId, page: number,
+        rotation: Number(rotation.value), expand: expand.checked}), 'application/json');
+      inspectedPage = number;
+      image.src = 'data:image/png;base64,' + result.image;
+      transcript.value = result.text;
+      image.hidden = transcript.hidden = apply.hidden = false;
+      status.textContent = 'Check the text against the scan before applying it.';
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      controls.disabled = file.disabled = preview.disabled = save.disabled = false;
+    }
+  });
+  controls.append(inspect, image, transcript, apply);
+  review.append(evidence, scan, save);
   let previewId = '';
 
   async function post(operation, body, type, params = {}) {
@@ -66,6 +123,12 @@ function createImportPanel() {
       const result = await post('import-preview', pdf, 'application/pdf', {filename: pdf.name});
       if (result.state === 'duplicate') return done(result);
       previewId = result.id;
+      clearScan();
+      corrections.clear();
+      page.value = '1';
+      page.max = result.pages;
+      rotation.value = '0';
+      expand.checked = scan.open = false;
       county.value = result.suggestions.county || '';
       recording.value = result.suggestions.recording || '';
       label.value = result.suggestions.label || 'Document';
@@ -94,8 +157,9 @@ function createImportPanel() {
   review.onsubmit = async event => {
     event.preventDefault();
     if (!previewId || save.disabled) return;
-    const body = JSON.stringify({id: previewId, county: county.value, recording: recording.value.trim(), label: label.value.trim()});
-    const fields = [file, preview, county, recording, label, save];
+    const body = JSON.stringify({id: previewId, county: county.value, recording: recording.value.trim(), label: label.value.trim(),
+      corrections: Object.fromEntries(corrections)});
+    const fields = [file, preview, county, recording, label, controls, save];
     fields.forEach(field => field.disabled = true);
     status.textContent = 'Saving the original PDF and its searchable text…';
     try {

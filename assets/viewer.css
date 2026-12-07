@@ -240,6 +240,8 @@
 .pdf-import, .import-review { display: grid; gap: .9rem; max-width: 52rem; }
 .pdf-import label { display: grid; gap: .3rem; max-width: 32rem; }
 .pdf-import button { justify-self: start; }
+.import-review fieldset { display: grid; gap: .7rem; min-width: 0; }
+.import-review textarea { width: 100%; font: inherit; color: var(--ink); background: var(--atlas-surface); }
 .pdf-import p { margin: 0; }
 .import-review[hidden] { display: none; }
 .pdf-import details li { overflow-wrap: anywhere; }

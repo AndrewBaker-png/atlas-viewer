@@ -398,6 +398,35 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])$('map-imag
     for (const parcel of doc.verified_parcels || [])
       fields('document-details',[['Verified parcel ID',parcel.parcel_id || parcel.printed_id]]);
     fields('source-details',[['Document ID',doc.document_id],['Source filename',doc.filename]]);
+    const form = $('exhibit-form'), exporter = $('exhibit-export');
+    exporter.hidden = !summary.importer;
+    exporter.open = false;
+    form.reset();
+    const submit = form.querySelector('button'), status = form.querySelector('[role=status]');
+    submit.disabled = false;
+    status.textContent = '';
+    form.onsubmit = async event => {
+      event.preventDefault();
+      submit.disabled = true;
+      status.textContent = 'Preparing selected pages…';
+      try {
+        const fields = new FormData(form), kind = fields.get('kind');
+        const response = await fetch(apiURL('exhibit', {id, kind, pages: fields.get('pages'),
+          rotation: fields.get('rotation'), expand: fields.has('expand') ? '1' : '0'}), {signal});
+        if (!response.ok) throw Error((await response.json()).error);
+        const url = URL.createObjectURL(await response.blob());
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = (doc.recording || 'document') + (kind === 'pdf' ? '-exhibit.pdf' : '-map.png');
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        status.textContent = 'Download prepared.';
+      } catch (error) {
+        if (!signal.aborted) status.textContent = error.message;
+      } finally {
+        if (!signal.aborted) submit.disabled = false;
+      }
+    };
     $('document-map-links').hidden = false;
     for (const sheet of data.maps) addLink($('document-map-list'),sheet.filename,'#map='+sheet.id);
     savedLinks($('document-map-list'),data.links);

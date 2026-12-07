@@ -5,6 +5,7 @@ mod browse;
 #[cfg(windows)]
 mod desktop;
 mod files;
+mod export;
 mod importer;
 mod library;
 mod discovery;
@@ -28,6 +29,7 @@ struct Options {
     cache: PathBuf,
     mode: String,
     port: u16,
+    export: Option<PathBuf>,
 }
 fn options() -> Result<Options> {
     let mut args = std::env::args_os().skip(1);
@@ -35,8 +37,12 @@ fn options() -> Result<Options> {
     let mut cache = None;
     let mut mode = String::new();
     let mut port = 0;
+    let mut export = None;
     while let Some(arg) = args.next() {
         match arg.to_str() {
+            Some("--export") => {
+                export = Some(PathBuf::from(args.next().context("--export needs a new ZIP path")?));
+            }
             Some("--collection") => {
                 root = Some(PathBuf::from(
                     args.next().context("--collection needs an Atlas folder")?,
@@ -58,7 +64,7 @@ fn options() -> Result<Options> {
                 mode = arg.to_string_lossy().into_owned()
             }
             _ => bail!(
-                "Usage: atlas-viewer [--collection FOLDER] [--cache FOLDER] [--check | --benchmark | --serve [--port N]]"
+                "Usage: atlas-viewer [--collection FOLDER] [--cache FOLDER] [--export NEW.zip | --check | --benchmark | --serve [--port N]]"
             ),
         }
     }
@@ -81,6 +87,7 @@ fn options() -> Result<Options> {
         cache,
         mode,
         port,
+        export,
     })
 }
 
@@ -121,6 +128,10 @@ fn run() -> Result<()> {
     let opts = options()?;
     let start = Instant::now();
     let lib = Arc::new(Library::open(opts.root)?);
+    if let Some(destination) = opts.export {
+        ensure!(opts.mode.is_empty(), "Choose one operation per invocation.");
+        return export::collection(&lib, &destination);
+    }
     let summary = json!({"documents":lib.docs.len(),"maps":lib.sheets.len(),"bound_maps":lib.sheets.values().filter(|s|s.document.is_some()).count(),
         "catalog_load_ms":start.elapsed().as_millis(),"run_id":lib.run_id});
     if opts.mode == "--check" || opts.mode == "--benchmark" {
