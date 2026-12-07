@@ -1,14 +1,14 @@
 [Setup]
 AppId=AtlasViewer.Desktop
 AppName=Atlas Viewer
-AppVersion=0.2.0
+AppVersion=0.3.0
 DefaultDirName={localappdata}\Programs\Atlas Viewer
 DefaultGroupName=Atlas Viewer
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\target\release
-OutputBaseFilename=Atlas-Viewer-0.2.0-Windows-x64
+OutputBaseFilename=Atlas-Viewer-0.3.0-Windows-x64
 SetupIconFile=..\assets\atlas.ico
 UninstallDisplayIcon={app}\Atlas Viewer.exe
 Uninstallable=not IsTest
