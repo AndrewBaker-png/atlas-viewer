@@ -24,6 +24,7 @@ impl Drop for CaptionIcon {
 enum Action {
     Drag,
     ReaderBusy(bool),
+    WorksheetBusy(bool),
     OpenPdf(String),
     Editor(String, String, String),
 }
@@ -113,6 +114,8 @@ pub fn show(url: &str, app: std::sync::Arc<crate::web::App>, cache: &Path) -> Re
                 "drag" => Action::Drag,
                 "reader-busy" => Action::ReaderBusy(true),
                 "reader-clean" => Action::ReaderBusy(false),
+                "worksheet-busy" => Action::WorksheetBusy(true),
+                "worksheet-clean" => Action::WorksheetBusy(false),
                 message => match editor_action(message) {Some(action) => action, None => return},
             };
             let _ = proxy.send_event(action);
@@ -121,10 +124,12 @@ pub fn show(url: &str, app: std::sync::Arc<crate::web::App>, cache: &Path) -> Re
     let main_id = window.id();
     let mut windows = HashMap::from([(main_id, (web, window))]);
     let mut reader_busy = false;
+    let mut worksheet_busy = false;
     event_loop.run(move |event, target, control| {
         *control = ControlFlow::Wait;
         match event {
             Event::UserEvent(Action::ReaderBusy(value)) => reader_busy = value,
+            Event::UserEvent(Action::WorksheetBusy(value)) => worksheet_busy = value,
             Event::UserEvent(Action::Drag) => {
                 if let Some((_,window))=windows.get(&main_id){let _=window.drag_window();}
             }
@@ -163,6 +168,12 @@ pub fn show(url: &str, app: std::sync::Arc<crate::web::App>, cache: &Path) -> Re
                 }
             }
             Event::WindowEvent { event: WindowEvent::CloseRequested, window_id, .. } => {
+                if window_id == main_id && worksheet_busy {
+                    if let Some((web,_))=windows.get(&main_id){
+                        let _=web.evaluate_script("showWorksheetDrafts()");
+                    }
+                    return;
+                }
                 if window_id == main_id && reader_busy {
                     if let Some((web,_))=windows.get(&main_id){
                         let _=web.evaluate_script("showError('Save or discard your annotations and wait for any export to finish before closing Atlas.')");

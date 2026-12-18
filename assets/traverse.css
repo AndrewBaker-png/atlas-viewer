@@ -1,0 +1,69 @@
+/* Traverse review */
+.tr-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: stretch;
+  gap: 20px;
+}
+.tr-source, .tr-editor, .tr-dialog {
+  min-width: 0;
+  background: var(--atlas-surface, Canvas);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.tr-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tr-row > :first-child { margin-right: auto; overflow-wrap: anywhere; }
+.tr-source { display: flex; flex-direction: column; overflow: hidden; }
+.tr-source .tr-row { padding: 12px 16px; font-size: 14px; }
+.tr-preview {
+  background: #e8e5eb;
+  padding: 16px;
+  height: clamp(480px, calc(100vh - 250px), 940px);
+  text-align: center;
+  overflow: auto;
+  flex: auto;
+}
+.tr-preview img { vertical-align: top; max-width: 100%; max-height: 100%; box-shadow: 0 2px 10px #26143321; }
+.tr-preview img.enlarged { max-width: none; max-height: none; width: 160%; }
+.tr-editor { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.tr-editor h2 { margin: -7px 0 3px; font-size: 23px; }
+.tr-kicker { font-size: 12px; color: var(--accent); letter-spacing: .09em; text-transform: uppercase; font-weight: 700; }
+.tr-field { display: grid; gap: 7px; font-weight: 600; font-size: 14px; }
+.tr-field:has(textarea) { flex: 1; grid-template-rows: auto 1fr; }
+.tr-field textarea, .tr-field select {
+  width: 100%;
+  color: inherit;
+  background: var(--atlas-subtle, transparent);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px;
+  font: 400 14px/1.5 "Segoe UI", sans-serif;
+}
+.tr-field textarea { resize: vertical; min-height: 145px; }
+#tr-calls { font-family: Consolas, monospace; min-height: 105px; }
+.tr-editor p { margin: -6px 0 3px; line-height: 1.5; }
+.tr-editor button.tr-save { background: var(--accent); color: white; padding: 10px 16px; }
+[data-theme="dark"] .tr-editor button.tr-save { color: #241734; }
+.tr-dialog::backdrop { background: #24173466; }
+.tr-dialog a { display: block; margin: 12px 0; }
+.tr-item {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.tr-tag { font-size: 13px; font-weight: 600; justify-self: end; color: var(--accent); }
+.tr-queue .tr-row { margin: 20px 0 4px; }
+@media (max-width: 960px) {
+  .tr-layout { grid-template-columns: minmax(0,1fr); }
+  .tr-item { grid-template-columns: 1fr 1fr; }
+}

@@ -1,8 +1,39 @@
 # Atlas Viewer
 
-Atlas Viewer is a Windows desktop app for browsing local document and map collections. Search by recording number, parcel, county or saved text. Open a PDF, follow its related map sheets, inspect parcel evidence, or browse a collection’s Wiki and GIS references. SQLite stores the catalog. WebView2 displays the reader.
+Atlas Viewer is a **Rust desktop application for Windows** that connects recorded documents, map sheets and parcel evidence. Search a local archive, open a survey alongside its transcription, and prepare boundary calls for GIS work.
+
+![Atlas Viewer showing a fictional survey beside its transcription and four traverse calls](docs/traverse-review.png)
+
+### Try the survey workflow
+
+1. [Build the example](#run-the-example-from-source) and search for parcel `0000000001`. Open the survey and follow its related map sheet.
+2. Choose **Traverse review** and open recording **001**. Compare the saved OCR with the PDF. Enter the four calls from the boundary description.
+3. Switch to **Documents** and back. Resume the draft, choose **Completed**, then **Save worksheet**. Filter by **Completed · ready for GIS** to find it again.
+
+The sample survey, parcel and map are fictional. No account, hosted database or GIS service is needed for this walkthrough.
+
+### Inside the Rust rebuild
+
+| Component | Implementation |
+| --- | --- |
+| Desktop and reader | [Tao and Wry](src/desktop.rs) host WebView2. A [Rust service](src/web.rs) serves the embedded interface on a session-specific loopback URL. |
+| Search and evidence | [SQLite catalog](src/library.rs), [parcel indexing](src/parcels.rs) and [SHA-256 file checks](src/files.rs) keep search results connected to the source files. |
+| Review | [Rust transactions](src/traverse.rs) check the source identity and revision before saving each worksheet. A stale save leaves the draft available for comparison. |
+| Export | [Rust ZIP export](src/export.rs) streams original PDFs and map images, checks their hashes and publishes the archive only when every entry passes. |
+
+The source build can browse an existing collection, review worksheets and export ZIPs without Python. The example generator uses Python. PDF intake, OCR and individual exhibit exports use the installer’s bundled Python tools.
+
+## Traverse review
+
+Each worksheet belongs to one viewing page. The queue lists saved worksheets and the next new page per document, with 20 entries per screen. Use the page links for other pages. A single mapped source page can supply the starting transcription. Check the original whenever the mapping or OCR is ambiguous.
+
+**Completed** means the text is clean. **Processed in GIS** records that someone created the geometry. **Verified** records a separate accuracy check. The worksheet stores the calls as text and leaves geometry creation to the GIS operator.
+
+Unsaved drafts stay in memory while you navigate. Save before exiting. The desktop app prompts you about open drafts on close. Saved worksheets live in `data/traverse.sqlite3` inside the collection. Back up the collection to retain them. The document and map ZIP excludes review data.
 
 ## Install on Windows x64
+
+Use the source build for the features shown above until the 0.4.0 installer is released.
 
 Download the installer from [Releases](https://github.com/AndrewBaker-png/atlas-viewer/releases/latest). It installs for the current user and includes Python, PDFium, Tesseract and English language data. Microsoft Edge WebView2 Runtime is required. Launch from Start to create an empty personal collection under `%LOCALAPPDATA%/Atlas Viewer/collection`. Back up that entire directory, including the archived originals and SQLite catalog.
 
@@ -22,7 +53,7 @@ Faint stamps and handwriting can still miss recognition. Preview reports empty p
 
 Open a document and choose **Details → Export original pages** to download an exhibit PDF or a single map page as a PNG. Enter original page numbers in the desired order, for example `3, 1-2`. Rotation and margin adjustments apply to the exported copy.
 
-With the bundled runtime installed, run the following from the application directory. Choose a new ZIP path in an existing folder.
+For a full collection export, run the following from the application directory. Choose a new ZIP path in an existing folder.
 
 ```powershell
 & '.\Atlas Viewer.exe' --collection .\collection --export .\records.zip | Out-Host
@@ -66,6 +97,10 @@ Parcel lookup works offline. To enable the interactive geometry map, set `ATLAS_
 | `counties` | Object keyed by county name. Each value has a numeric `layer` ID and a `center` pair of Web Mercator coordinates in metres. |
 
 ## Verify
+
+Run `./tests/run.ps1` in PowerShell 7 with the build prerequisites above and Node.js 22.4 or newer. It generates a temporary example, runs the Rust tests, checks the ZIP against both originals and exercises the Windows desktop UI in an isolated WebView2 profile. Add `-Screenshot` to regenerate the image in this README. Use `-Offline` with a populated Cargo cache.
+
+To inspect an existing example and time parcel lookups, run
 
 ```powershell
 & '.\Atlas Viewer.exe' --collection .\collection --check | Out-Host

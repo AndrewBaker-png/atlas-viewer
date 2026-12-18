@@ -14,6 +14,7 @@ mod map_config;
 mod parcels;
 mod parcel_review;
 mod preview;
+mod traverse;
 mod web;
 
 use anyhow::{Context, Result, bail, ensure};
@@ -132,7 +133,7 @@ fn run() -> Result<()> {
         ensure!(opts.mode.is_empty(), "Choose one operation per invocation.");
         return export::collection(&lib, &destination);
     }
-    let summary = json!({"documents":lib.docs.len(),"maps":lib.sheets.len(),"bound_maps":lib.sheets.values().filter(|s|s.document.is_some()).count(),
+    let summary = json!({"app_version":env!("CARGO_PKG_VERSION"),"documents":lib.docs.len(),"maps":lib.sheets.len(),"bound_maps":lib.sheets.values().filter(|s|s.document.is_some()).count(),
         "catalog_load_ms":start.elapsed().as_millis(),"run_id":lib.run_id});
     if opts.mode == "--check" || opts.mode == "--benchmark" {
         println!("{summary}");

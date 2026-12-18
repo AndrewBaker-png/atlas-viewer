@@ -22,11 +22,35 @@ def manifest(root, name, data):
 
 
 def example_pdf(text):
-    stream = f"BT /F1 14 Tf 36 120 Td ({text}) Tj ET\n".encode()
+    # Draw a fictional exhibit in PDF coordinates with the same courses as the OCR.
+    commands = [
+        "0.19 0.12 0.27 rg 0 550 520 70 re f",
+        "1 g BT /F1 23 Tf 32 577 Td (Meadow Lane   /   Lot 01) Tj ET",
+        "BT /F1 11 Tf 407 580 Td (EXHIBIT A) Tj ET",
+        "0.96 0.96 0.97 rg 32 253 456 264 re f",
+        "0.84 G 0.6 w",
+        *[f"{x} 253 m {x} 517 l S" for x in range(44, 489, 24)],
+        *[f"32 {y} m 488 {y} l S" for y in range(265, 518, 24)],
+        "0.84 0.91 0.88 rg 0.09 0.35 0.31 RG 2 w 131 318 240 160 re B",
+        "0.1 0.23 0.21 rg BT /F1 18 Tf 216 401 Td (LOT 01) Tj ET",
+        "BT /F1 13 Tf 213 378 Td (9,600 sq ft) Tj ET",
+        "BT /F1 13 Tf 229 486 Td (120 ft) Tj ET",
+        "BT /F1 13 Tf 380 394 Td (80 ft) Tj ET",
+        "445 466 m 436 436 l 445 442 l 454 436 l h f",
+        "BT /F1 13 Tf 440 475 Td (N) Tj ET",
+        "0.19 0.12 0.27 rg 126 313 10 10 re f",
+        "BT /F1 12 Tf 116 296 Td (POB) Tj ET",
+        "BT /F1 13 Tf 201 270 Td (MEADOW LANE) Tj ET",
+        "BT /F1 18 Tf 32 215 Td (Boundary description) Tj ET",
+        *[f"BT /F1 14 Tf 32 {186 - i * 21} Td ({line}) Tj ET"
+          for i, line in enumerate(text.splitlines())],
+        "0.4 g BT /F1 11 Tf 32 24 Td (FICTIONAL EXAMPLE     /     FOR DEMONSTRATION ONLY) Tj ET",
+    ]
+    stream = ("\n".join(commands) + "\n").encode()
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 220] "
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 520 620] "
         b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
         f"<< /Length {len(stream)} >>\nstream\n".encode() + stream + b"endstream",
@@ -70,7 +94,12 @@ def create(root):
     record = 1_000_000_001
     filename = "Plot_001.pdf"
     source = f"source_pdfs/received/{county}/{filename}"
-    text = "Fictional survey of plot 0000000001."
+    text = ("Fictional survey of plot 0000000001.\n"
+            "Beginning at the southwest corner of Lot 01,\n"
+            "thence north 80 feet,\n"
+            "thence east 120 feet,\n"
+            "thence south 80 feet,\n"
+            "thence west 120 feet to the point of beginning.")
     source_hash = write(root, source, example_pdf(text))
     database = "collection.sqlite"
     with sqlite3.connect(root / database) as db:

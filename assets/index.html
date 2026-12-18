@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="atlas-desktop"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Atlas Viewer</title><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="viewer.css"><script defer src="wiki.js"></script><script defer src="map-annotations.js"></script><script defer src="document-annotations.js"></script><script defer src="readers.js"></script><script defer src="viewer.js"></script><script defer src="parcels.js"></script></head>
+<html lang="en" class="atlas-desktop"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Atlas Viewer</title><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="viewer.css"><script defer src="wiki.js"></script><script defer src="map-annotations.js"></script><script defer src="document-annotations.js"></script><script defer src="readers.js"></script><script defer src="viewer.js"></script><script defer src="parcels.js"></script><link rel="stylesheet" href="traverse.css"><script defer src="traverse.js"></script></head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
@@ -39,6 +39,7 @@
     <div class="sidebar-label tools-label">TOOLS</div>
     <button id="nav-import" class="nav-button"><svg class="icon"><use href="#i-import"/></svg><span>Import</span></button>
     <button id="nav-parcel-work" class="nav-button"><svg class="icon"><use href="#i-parcels"/></svg><span>Link parcels</span></button>
+    <button id="nav-traverse" class="nav-button"><svg class="icon"><use href="#i-workflow"/></svg><span>Traverse review</span></button>
     <button id="nav-review" class="nav-button"><svg class="icon"><use href="#i-text-review"/></svg><span>OCR text search</span></button>
     <button id="nav-flags" class="nav-button"><svg class="icon"><use href="#i-flag"/></svg><span>PDF review flags</span><span id="flag-count" class="nav-count">—</span></button>
     <button id="nav-settings" class="nav-button"><svg class="icon"><use href="#i-settings"/></svg><span>Settings</span></button>

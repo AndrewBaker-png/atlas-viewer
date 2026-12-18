@@ -123,6 +123,8 @@ async fn data(
                 }
             }
             "index" => Ok(v.index.status()),
+            "worksheets" => crate::traverse::list(lib),
+            "worksheet" => crate::traverse::read(lib, document_id()?, val(&p,"page").parse()?),
             "parcel-work" if id.is_empty() => Ok(json!(lib.parcel_review.work.iter().map(|(id,e)|
                 json!({"unreviewed":lib.parcel_review.unreviewed(id),"status":lib.parcel_review.status(id),"finished":!lib.parcel_review.queued.contains_key(id),"id":e["id"],"kind":e["kind"],"county":e["county"],"recording":e["recording"]})).collect::<Vec<_>>())),
             "parcel-work" => {
@@ -159,6 +161,13 @@ async fn data(
     match result {
         Ok(value) => Json(value).into_response(),
         Err(e) => error(StatusCode::BAD_REQUEST, format!("{e:#}")),
+    }
+}
+async fn save_worksheet(State(app): State<Arc<App>>, Json(edit): Json<crate::traverse::Edit>) -> Response {
+    match job(move || crate::traverse::save(&app.current().lib, edit)).await {
+        Ok(Some(value)) => Json(value).into_response(),
+        Ok(None) => error(StatusCode::CONFLICT, "The source or worksheet changed. Your draft is still available."),
+        Err(e) => error(StatusCode::UNPROCESSABLE_ENTITY, e),
     }
 }
 async fn get_overview(State(app): State<Arc<App>>, Query(p): Query<Params>) -> Response {
@@ -428,9 +437,8 @@ async fn asset(Path(name): Path<String>) -> Response {
         "parcel-work.js" => ("text/javascript", include_str!("../assets/parcel-work.js")),
         "parcels.js" => ("text/javascript", include_str!("../assets/parcels.js")),
         "wiki.js" => ("text/javascript", include_str!("../assets/wiki.js")),
-
-
-
+        "traverse.js" => ("text/javascript", include_str!("../assets/traverse.js")),
+        "traverse.css" => ("text/css", include_str!("../assets/traverse.css")),
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
     (
@@ -451,6 +459,7 @@ pub async fn serve(listener: tokio::net::TcpListener, app: Arc<App>, token: &str
         .route("/api/import-scan", post(inspect_scan))
         .route("/api/exhibit", get(exhibit))
         .route("/api/parcel-link", post(save_parcel))
+        .route("/api/worksheet-save", post(save_worksheet))
         .route("/api/theme", post(theme))
         .route(
             "/api/county-overview",

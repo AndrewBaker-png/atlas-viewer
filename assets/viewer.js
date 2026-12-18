@@ -463,6 +463,7 @@ async function settings(signal) {
   summary = info;
   const dl = node('dl', 'settings-list');
   for (const [k, v] of [
+    ['Version',info.app_version],
     ['Collection', info.collection],
     ['Database', info.database],
     ['Documents', digits.format(info.documents)],
@@ -577,6 +578,9 @@ async function navigate() {
         content.append(list.children.length ? list : node('p', '', 'No GIS sources in this collection.'));
         break;
       }
+      case 'traverse':
+        await traverseView(params, signal);
+        break;
       case 'parcel-work':
         await parcelWork(params, signal);
         break;

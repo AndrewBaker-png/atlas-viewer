@@ -1,6 +1,6 @@
 [package]
 name = "atlas-viewer"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 publish = false
 license = "MIT"
@@ -18,12 +18,13 @@ sha2 = "0.10"
 tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "fs", "io-util"] }
 tokio-util = { version = "0.7", features = ["io"] }
 uuid = { version = "1", features = ["v4"] }
+zip = { version = "6", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
 tao = "0.34"
 wry = "0.55"
 windows = { version = "0.61", features = ["Data_Pdf", "Storage_Streams", "Graphics_Imaging", "Win32_System_WinRT"] }
-windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_Foundation", "Win32_Graphics_Dwm"] }
+windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Storage_FileSystem"] }
 
 [profile.release]
 strip = "debuginfo"

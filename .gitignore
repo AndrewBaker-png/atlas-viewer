@@ -29,7 +29,6 @@
 !/assets/import.js
 !/src/import_operation.py
 !/src/exhibit.py
-!/src/export_zip.py
 !/installer/
 !/installer/prepare.ps1
 !/installer/packages.json
@@ -39,3 +38,9 @@
 !/docs/county-records.md
 !/docs/download-tracker.xlsx
 !/docs/DownloadRecords.txt
+!/assets/traverse.js
+!/assets/traverse.css
+!/docs/traverse-review.png
+!/tests/
+!/tests/*.mjs
+!/tests/*.ps1
