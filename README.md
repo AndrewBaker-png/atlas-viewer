@@ -2,6 +2,10 @@
 
 Atlas Viewer is a **Rust desktop application for Windows** that connects recorded documents, map sheets and parcel evidence. Search a local archive, open a survey alongside its transcription, and prepare boundary calls for GIS work.
 
+**[Download Atlas Viewer 0.4.0 for Windows x64](https://github.com/AndrewBaker-png/atlas-viewer/releases/download/v0.4.0/Atlas-Viewer-0.4.0-Windows-x64.exe)** · [Release notes](https://github.com/AndrewBaker-png/atlas-viewer/releases/tag/v0.4.0) · [Installation guide](#install-on-windows-x64)
+
+Version 0.4.0 adds side-by-side Traverse Review, protects unsaved drafts during navigation, and verifies each PDF and map image during ZIP export.
+
 ![Atlas Viewer showing a fictional survey beside its transcription and four traverse calls](docs/traverse-review.png)
 
 ### Try the survey workflow
@@ -33,9 +37,11 @@ Unsaved drafts stay in memory while you navigate. Save before exiting. The deskt
 
 ## Install on Windows x64
 
-Use the source build for the features shown above until the 0.4.0 installer is released.
+1. [Download the 0.4.0 installer](https://github.com/AndrewBaker-png/atlas-viewer/releases/download/v0.4.0/Atlas-Viewer-0.4.0-Windows-x64.exe) (39.7 MB). The installer is unsigned. You can check its SHA-256 against the [release notes](https://github.com/AndrewBaker-png/atlas-viewer/releases/tag/v0.4.0).
+2. Run `Atlas-Viewer-0.4.0-Windows-x64.exe`. It installs for the current user and includes Python, PDFium, Tesseract and English language data. Microsoft Edge WebView2 Runtime is required.
+3. Open **Atlas Viewer** from the Start menu. On first launch, Atlas creates a personal collection in `%LOCALAPPDATA%\Atlas Viewer\collection`.
 
-Download the installer from [Releases](https://github.com/AndrewBaker-png/atlas-viewer/releases/latest). It installs for the current user and includes Python, PDFium, Tesseract and English language data. Microsoft Edge WebView2 Runtime is required. Launch from Start to create an empty personal collection under `%LOCALAPPDATA%/Atlas Viewer/collection`. Back up that entire directory, including the archived originals and SQLite catalog.
+If you’re upgrading, back up the entire collection folder first, including the archived originals, SQLite catalog and saved worksheets.
 
 ## Reading government records
 
